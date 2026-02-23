@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Blackjack 21 - Казино</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    body {margin:0;background:radial-gradient(ellipse at top left,#222 0%,#183824 100%);color:#fff;font-family:'Montserrat',Arial,sans-serif;}
+    .container {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;}
+    .back-btn {
+      position: absolute;
+      left: 32px;
+      top: 32px;
+      background: linear-gradient(90deg, #ffe066 50%, #ffb700 100%);
+      color: #2e2100;
+      border: none;
+      border-radius: 20px;
+      font-size: 1.16em;
+      padding: 12px 36px 12px 22px;
+      font-weight: 800;
+      box-shadow: 0 4px 22px #2228, 0 1px 8px #ffe06688 inset;
+      cursor: pointer;
+      z-index: 20;
+      transition: background 0.14s, box-shadow 0.16s;
+      outline: none;
+      letter-spacing: 0.5px;
+    }
+    .back-btn:hover {background:linear-gradient(90deg,#ffd700 60%,#ffe066 100%);}
+    .balance {margin:18px;font-size:1.2em;color:#ffe066;font-weight:700;}
+    .table {background:#182418cc;border-radius:24px;padding:34px 32px 38px 32px;box-shadow:0 8px 36px #0008;border:4px solid #ffe066;}
+    .cards {display:flex;gap:14px;justify-content:center;margin:14px 0;}
+    .card {width:54px;height:74px;background:#fff;border-radius:8px;box-shadow:0 2px 10px #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2em;font-weight:900;color:#1d2e1d;position:relative;}
+    .card.red {color:#c93434;}
+    .card.back {background:#ffe066;color:#ffe066;box-shadow:0 2px 12px #2226;}
+    .dealer-label, .player-label {text-align:center;font-size:1.08em;margin-bottom:3px;color:#ffe066;}
+    .controls {margin-top:18px;display:flex;gap:12px;justify-content:center;}
+    .btn {padding:12px 28px;border:none;border-radius:10px;background:#ffe066;color:#2e2100;font-size:1.15em;font-weight:700;cursor:pointer;transition:background .16s;}
+    .btn:active {background:#e4b707;}
+    .chip-row {margin:10px 0 8px;display:flex;gap:12px;}
+    .chip {width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:#e93737;font-size:18px;font-weight:700;color:#fff;box-shadow:0 2px 8px #0005;display:flex;align-items:center;justify-content:center;cursor:pointer;outline:2px solid #ffe06655;transition:box-shadow 0.14s;}
+    .chip.active {box-shadow:0 0 0 4px #ffe066,0 0 20px #ffe06644;}
+    .chip.black {background:#2a2a2a;}
+    .chip.green {background:#18c04a;}
+    .chip.blue {background:#2894d3;}
+    .bet-row {margin:12px 0;display:flex;align-items:center;gap:8px;justify-content:center;}
+    .bet-label {font-size:1.12em;color:#ffe066;}
+    .bet-amount {width:72px;font-size:1.1em;padding:7px 6px;border-radius:7px;border:none;}
+    .result {font-size:1.23em;margin-top:12px;text-align:center;font-weight:700;}
+    .result.win {color:#20ee84;}
+    .result.lose {color:#ee3d37;}
+    .result.push {color:#ffe066;}
+    .score {font-size:1.01em;color:#ffe066;margin-top:2px;}
+    @media (max-width: 600px) {
+      .table{padding:14px 2px 18px 2px;}
+      .back-btn{position:static;display:block;margin:20px auto 0 auto;}
+    }
+  </style>
+</head>
+<body>
+  <button class="back-btn" onclick="window.location.href='lobbi.html'">← Назад до лобі</button>
+  <div class="container">
+    <div class="balance" id="balance"></div>
+    <div class="table">
+      <div class="dealer-label">Дилер</div>
+      <div class="cards" id="dealerCards"></div>
+      <div class="score" id="dealerScore"></div>
+      <hr style="margin:10px 0 6px 0;border:none;border-top:2px solid #ffe06622;">
+      <div class="player-label">Гравець</div>
+      <div class="cards" id="playerCards"></div>
+      <div class="score" id="playerScore"></div>
+      <div class="chip-row" id="chipRow"></div>
+      <div class="bet-row">
+        <span class="bet-label">Ставка:</span>
+        <input class="bet-amount" id="betAmount" type="number" min="10" value="10">
+        <button class="btn" id="dealBtn">Роздати</button>
+        <button class="btn" id="hitBtn" style="display:none">Взяти карту</button>
+        <button class="btn" id="standBtn" style="display:none">Зупинитись</button>
+      </div>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+  <script>
+    const chips = [10, 50, 100, 500, 1000];
+    let currentChip = chips[0];
+    let balance = parseInt(localStorage.getItem('balance') || "1000");
+    function updateBalance() {
+      document.getElementById('balance').innerHTML = `Баланс: <b>${balance}₴</b>`;
+      localStorage.setItem('balance', balance);
+    }
+    updateBalance();
+
+    const chipRow = document.getElementById('chipRow');
+    chips.forEach(d => {
+      const chip = document.createElement('div');
+      chip.className = 'chip' + (d === currentChip ? ' active' : '');
+      if (d === 50) chip.classList.add('blue');
+      if (d === 1000) chip.classList.add('black');
+      if (d === 100) chip.classList.add('green');
+      chip.textContent = d;
+      chip.onclick = () => {
+        currentChip = d;
+        updateChips();
+        document.getElementById('betAmount').value = d;
+      };
+      chipRow.appendChild(chip);
+    });
+    function updateChips() {
+      chipRow.querySelectorAll('.chip').forEach((chip, i) => {
+        chip.classList.toggle('active', chips[i] === currentChip);
+      });
+    }
+
+    const suits = ['♠', '♥', '♦', '♣'];
+    const values = [
+      {val: 1, label: 'A'}, {val: 2, label: '2'}, {val: 3, label: '3'}, {val: 4, label: '4'},
+      {val: 5, label: '5'}, {val: 6, label: '6'}, {val: 7, label: '7'}, {val: 8, label: '8'},
+      {val: 9, label: '9'}, {val: 10, label: '10'}, {val: 11, label: 'J'}, {val: 12, label: 'Q'}, {val: 13, label: 'K'},
+    ];
+    function getDeck() {
+      let deck = [];
+      for (let s of suits)
+        for (let v of values)
+          deck.push({...v, suit: s, color: (s==='♥'||s==='♦')?'red':'black'});
+      return deck;
+    }
+
+    let deck = [], player = [], dealer = [], gameActive = false, bet = 0, dealerHidden = false;
+    function shuffle(deck) {
+      for (let i = deck.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+    }
+
+    function startGame() {
+      deck = getDeck(); shuffle(deck);
+      player = [deck.pop(), deck.pop()];
+      dealer = [deck.pop(), deck.pop()];
+      dealerHidden = true;
+      showCards();
+      document.getElementById('result').textContent = '';
+      document.getElementById('hitBtn').style.display = '';
+      document.getElementById('standBtn').style.display = '';
+      document.getElementById('dealBtn').style.display = 'none';
+      gameActive = true;
+      showScores();
+      if (score(player) === 21) stand();
+    }
+    function showCards() {
+      let dC = document.getElementById('dealerCards');
+      dC.innerHTML = '';
+      dealer.forEach((c,i) => {
+        let div = document.createElement('div');
+        div.className = 'card'+((c.color==='red')?' red':'');
+        if (i===1 && dealerHidden && gameActive) div.className += ' back', div.innerHTML = '';
+        else div.innerHTML = `<div>${c.label}</div><div style="font-size:1.3em">${c.suit}</div>`;
+        dC.appendChild(div);
+      });
+      let pC = document.getElementById('playerCards');
+      pC.innerHTML = '';
+      player.forEach(c => {
+        let div = document.createElement('div');
+        div.className = 'card'+((c.color==='red')?' red':'');
+        div.innerHTML = `<div>${c.label}</div><div style="font-size:1.3em">${c.suit}</div>`;
+        pC.appendChild(div);
+      });
+    }
+    function score(hand) {
+      let s = 0, aces = 0;
+      for (let c of hand) {
+        if (c.val === 1) {s += 11; aces++;}
+        else if (c.val >= 11) s += 10;
+        else s += c.val;
+      }
+      while (s > 21 && aces) {s -= 10; aces--;}
+      return s;
+    }
+    function showScores() {
+      document.getElementById('playerScore').textContent = `Очки: ${score(player)}`;
+      document.getElementById('dealerScore').textContent =
+        (dealerHidden && gameActive ? 'Очки: ?' : `Очки: ${score(dealer)}`);
+    }
+    function endGame(msg, cls, win = 0) {
+      dealerHidden = false;
+      showCards(); showScores();
+      document.getElementById('result').innerHTML = msg;
+      document.getElementById('result').className = 'result '+cls;
+      document.getElementById('hitBtn').style.display = 'none';
+      document.getElementById('standBtn').style.display = 'none';
+      document.getElementById('dealBtn').style.display = '';
+      if (win > 0) {balance += win;}
+      updateBalance();
+      gameActive = false;
+    }
+
+    document.getElementById('dealBtn').onclick = function() {
+      bet = parseInt(document.getElementById('betAmount').value);
+      if (!bet || bet < 10 || bet > balance) {
+        document.getElementById('result').textContent = "Введіть коректну ставку!";
+        document.getElementById('result').className = 'result';
+        return;
+      }
+      balance -= bet;
+      updateBalance();
+      startGame();
+    };
+    document.getElementById('hitBtn').onclick = function() {
+      if (!gameActive) return;
+      player.push(deck.pop());
+      showCards(); showScores();
+      if (score(player) > 21) endGame("Перебір! Ви програли.", "lose");
+      else if (score(player) === 21) stand();
+    };
+    document.getElementById('standBtn').onclick = stand;
+    function stand() {
+      dealerHidden = false;
+      showCards(); showScores();
+      while (score(dealer) < 17) {
+        dealer.push(deck.pop());
+        showCards(); showScores();
+      }
+      let p = score(player), d = score(dealer);
+      if (d > 21 || p > d) endGame("Ви виграли! 🎉", "win", bet*2);
+      else if (p === d) endGame("Нічия!", "push", bet);
+      else endGame("Ви програли.", "lose");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Адмін Панель Казино</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #121212, #1e1e1e);
+      color: #eee;
+      padding: 30px;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      color: #f1c40f;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      text-shadow: 0 0 10px #f1c40f;
+    }
+    button {
+      background-color: #f1c40f;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #121212;
+      cursor: pointer;
+      box-shadow: 0 0 15px #f1c40f80;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      margin-bottom: 1.5rem;
+    }
+    button:disabled {
+      background-color: #aaa;
+      color: #555;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    button:hover:not(:disabled) {
+      background-color: #e6b800;
+      box-shadow: 0 0 20px #e6b800cc;
+    }
+    .stats {
+      background: #222;
+      padding: 25px 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 30px #f1c40f33;
+      min-width: 300px;
+      max-width: 500px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.2rem;
+      white-space: pre-wrap;
+      color: #fffbea;
+      text-align: center;
+      user-select: text;
+    }
+    #loading {
+      font-style: italic;
+      margin-bottom: 1rem;
+      color: #f1c40faa;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎰 Адмін Панель Казино</h1>
+  <button id="loadStatsBtn">Завантажити статистику</button>
+  <div id="loading">Завантаження...</div>
+  <div class="stats" id="statsArea">Тут з’явиться статистика...</div>
+
+  <script>
+    const token = localStorage.getItem("jwt");
+    const loadBtn = document.getElementById('loadStatsBtn');
+    const statsArea = document.getElementById('statsArea');
+    const loading = document.getElementById('loading');
+
+    loadBtn.addEventListener('click', async () => {
+      if (!token) {
+        alert("Вам треба увійти");
+        return;
+      }
+      loadBtn.disabled = true;
+      statsArea.textContent = '';
+      loading.style.display = 'block';
+
+      try {
+        const res = await fetch('/admin/stats', {
+          headers: {
+            'Authorization': 'Bearer ' + token
+          }
+        });
+
+        if (!res.ok) throw new Error('Помилка доступу');
+
+        const data = await res.json();
+
+        let formatted = '';
+        if (data.totalCommission !== undefined) {
+          formatted += `💰 Загальна комісія: ${data.totalCommission} монет\n`;
+        } else {
+          formatted = 'Статистика відсутня';
+        }
+
+        statsArea.textContent = formatted;
+      } catch (err) {
+        statsArea.textContent = 'Помилка: ' + err.message;
+      } finally {
+        loading.style.display = 'none';
+        loadBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

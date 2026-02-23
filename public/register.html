@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Реєстрація — P2P Casino</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #181a20;
+      color: #fff;
+      display: flex;
+      min-height: 100vh;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+    .left {
+      flex: 1.3;
+      background: url('img/fox.png') center 50%/cover no-repeat, linear-gradient(120deg, #f7971e 60%, #ffd700 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+      min-width: 320px;
+      min-height: 100vh;
+    }
+    .right {
+      flex: 1;
+      min-width: 400px;
+      background: #181a20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2vw 0;
+    }
+    .reg-form {
+      background: #23262f;
+      border-radius: 1.5rem;
+      box-shadow: 0 8px 40px #0009;
+      padding: 2.2rem 2rem 1.5rem 2rem;
+      max-width: 420px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .reg-form h2 {
+      color: #ffd700;
+      margin-bottom: 1rem;
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+    .reg-form label {
+      font-size: 1.04em;
+      margin-bottom: 0.4em;
+      color: #eee;
+      font-weight: 500;
+    }
+    .reg-form input[type="text"], .reg-form input[type="email"], .reg-form input[type="password"] {
+      background: #181a20;
+      color: #fff;
+      border: 1.5px solid #f7971e33;
+      border-radius: 0.8rem;
+      padding: 1rem;
+      font-size: 1em;
+      margin-bottom: 0.3em;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .reg-form input:focus {
+      outline: none;
+      border-color: #ffd700;
+      box-shadow: 0 0 0 2px #ffd70088;
+    }
+    .reg-form .row {
+      display: flex;
+      gap: 1em;
+    }
+    .reg-form .row input[type="text"] {
+      flex: 1;
+    }
+    .reg-form .invalid {
+      border-color: #e74c3c !important;
+      background: #2c1c1f;
+    }
+    .reg-form .error-msg {
+      color: #ff5d56;
+      font-size: 0.97em;
+      margin-top: -0.7em;
+      margin-bottom: 0.7em;
+    }
+    .reg-form .checkbox {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7em;
+      margin-bottom: 0.7em;
+      font-size: 0.97em;
+      color: #ddd;
+    }
+    .reg-form .checkbox input[type="checkbox"] {
+      accent-color: #ffd700;
+      width: 1.2em;
+      height: 1.2em;
+      margin-top: 0.08em;
+    }
+    .reg-form .checkbox a { color: #ffd700; text-decoration: underline; }
+    .reg-form .checkbox input:invalid ~ span {
+      color: #e74c3c;
+    }
+    .reg-form .promo {
+      margin-bottom: 0.3em;
+    }
+    .reg-form button {
+      margin-top: 0.6em;
+      padding: 1rem;
+      background: linear-gradient(90deg, #ffd700, #f7971e 80%);
+      color: #23262f;
+      border: none;
+      border-radius: 0.8rem;
+      font-size: 1.12rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      box-shadow: 0 2px 14px #f7971e33;
+      letter-spacing: 0.5px;
+    }
+    .reg-form button:hover {
+      background: linear-gradient(90deg, #f7971e, #ffd700 80%);
+      color: #111;
+    }
+    .reg-form .msg { text-align: center; min-height: 1.2em; font-weight: 500; font-size: 1rem;}
+    .reg-form .login-link {
+      margin-top: 1.1em;
+      color: #ffd700;
+      text-align: center;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 1em;
+    }
+    @media (max-width: 900px) {
+      body { flex-direction: column;}
+      .left { min-width: 0; min-height: 200px; background-size: cover;}
+      .right { min-width: 0; width: 100vw;}
+      .reg-form { max-width: 97vw; }
+    }
+  </style>
+</head>
+<body>
+  <div class="left"></div>
+  <div class="right">
+    <form class="reg-form" id="regForm" autocomplete="off" onsubmit="register(event)">
+      <h2>Реєстрація</h2>
+      <label>Номер мобільного телефону</label>
+      <input type="text" id="phone" placeholder="+380 (__) ___-__-__" maxlength="19" autocomplete="tel" required>
+      <div class="error-msg" id="errPhone"></div>
+
+      <label>Електронна пошта</label>
+      <input type="email" id="email" placeholder="Електронна пошта" required>
+      <div class="error-msg" id="errEmail"></div>
+
+      <label>Пароль</label>
+      <input type="password" id="password" placeholder="Пароль" required>
+      <div class="error-msg" id="errPass"></div>
+      <ul style="color:#fff7;font-size:0.94em;margin:0.5em 0 0.2em 1.1em;padding:0 0 0 0;">
+        <li>Не менше 8 і не більше 14 символів</li>
+        <li>Використовуйте цифри та латинські літери</li>
+        <li>Використовуйте великі та малі літери</li>
+      </ul>
+
+      <label class="promo">Промо-код (необов'язково)</label>
+      <input type="text" id="promo" placeholder="Промо-код (необов'язково)" maxlength="24">
+
+      <div class="checkbox"><input type="checkbox" id="cbAge" required>
+        <span>Я підтверджую, що мені є 21 рік, що не маю ігрової залежності і не перебуваю у реєстрі осіб, яким обмежено доступ до гральних закладів та/або участь в азартній грі</span>
+      </div>
+      <div class="checkbox"><input type="checkbox" id="cbRules" required>
+        <span>Ознайомлений(-а) та погоджуюсь з <a href="#">умовами договору оферти</a>, <a href="#">правилами організатора азартних ігор</a>, <a href="#">політикою конфіденційності</a></span>
+      </div>
+      <div class="checkbox"><input type="checkbox" id="cbData" required>
+        <span>Даю згоду на обробку моїх персональних даних</span>
+      </div>
+      <div class="checkbox"><input type="checkbox" id="cbPromo">
+        <span>Даю згоду на отримання комерційних електронних повідомлень по e-mail, sms, у месенджерах та соціальних мережах.</span>
+      </div>
+
+      <button type="submit">РЕЄСТРАЦІЯ</button>
+      <div class="msg" id="msg"></div>
+      <div class="login-link" onclick="window.location='auth.html'">Вже маєте рахунок? Увійти</div>
+    </form>
+  </div>
+  <script>
+    function validateEmail(email) {
+      return /^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$/.test(email);
+    }
+    function validatePass(pass) {
+      return pass.length >= 8 && pass.length <= 14 &&
+        /[0-9]/.test(pass) &&
+        /[a-z]/.test(pass) &&
+        /[A-Z]/.test(pass) &&
+        /^[A-Za-z0-9]+$/.test(pass);
+    }
+    function validatePhone(phone) {
+      return /^\+380\s?\(\d{2}\)\s?\d{3}-\d{2}-\d{2}$/.test(phone);
+    }
+    document.getElementById("phone").oninput = function (e) {
+      let val = e.target.value.replace(/\D/g, '');
+      if (val.startsWith('380')) val = val.slice(3);
+      let mask = '+380 (';
+      if (val.length > 2) mask += val.slice(0,2) + ') ';
+      else mask += val;
+      if (val.length > 2) mask += val.slice(2,5);
+      if (val.length > 5) mask += '-' + val.slice(5,7);
+      if (val.length > 7) mask += '-' + val.slice(7,9);
+      e.target.value = mask;
+    };
+    async function register(e) {
+      e.preventDefault();
+      const phone = document.getElementById("phone");
+      const email = document.getElementById("email");
+      const password = document.getElementById("password");
+      const promo = document.getElementById("promo").value.trim();
+
+      let valid = true;
+      if (!validatePhone(phone.value)) {
+        phone.classList.add("invalid");
+        document.getElementById("errPhone").textContent = "Введіть коректний номер телефону";
+        valid = false;
+      } else {
+        phone.classList.remove("invalid");
+        document.getElementById("errPhone").textContent = "";
+      }
+      if (!validateEmail(email.value)) {
+        email.classList.add("invalid");
+        document.getElementById("errEmail").textContent = "Введіть коректний email";
+        valid = false;
+      } else {
+        email.classList.remove("invalid");
+        document.getElementById("errEmail").textContent = "";
+      }
+      if (!validatePass(password.value)) {
+        password.classList.add("invalid");
+        document.getElementById("errPass").textContent = "Пароль має містити 8-14 символів, цифри, латинські великі та малі літери";
+        valid = false;
+      } else {
+        password.classList.remove("invalid");
+        document.getElementById("errPass").textContent = "";
+      }
+      if (!document.getElementById("cbAge").checked ||
+          !document.getElementById("cbRules").checked ||
+          !document.getElementById("cbData").checked) {
+        document.getElementById("msg").textContent = "Підтвердіть всі обов’язкові пункти!";
+        document.getElementById("msg").style.color = "#ff5d56";
+        return;
+      }
+      if (!valid) return;
+
+      document.getElementById("msg").style.color = "#67f37e";
+      document.getElementById("msg").textContent = "Успішна реєстрація (імітація)";
+      setTimeout(() => window.location.href = "auth.html", 1300);
+    }
+  </script>
+</body>
+</html>

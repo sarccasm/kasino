@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Увійти — P2P Casino</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      height: 100%;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      box-sizing: border-box;
+    }
+    body {
+      display: flex;
+      min-height: 100vh;
+      background: #181a20;
+    }
+    .left {
+      flex: 1.3;
+      min-width: 350px;
+      background: linear-gradient(120deg, #f7971e 60%, #ffd700 100%);
+      background-image: url('img/fox-mascot.png');
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: left center;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+    }
+    .right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #181a20;
+      min-width: 340px;
+    }
+    .auth-box {
+      background: #23262f;
+      border-radius: 2rem;
+      padding: 2.5rem 2rem 2rem 2rem;
+      box-shadow: 0 8px 40px #0007;
+      width: 100%;
+      max-width: 370px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1rem;
+      z-index: 4;
+    }
+    .auth-box h2 {
+      margin: 0 0 1.5rem 0;
+      text-align: center;
+      color: #ffd700;
+      font-weight: 700;
+      letter-spacing: 1px;
+      font-size: 2rem;
+    }
+    .auth-box input {
+      background: #181a20;
+      color: #fff;
+      border: none;
+      border-radius: 0.8rem;
+      padding: 1rem;
+      margin-bottom: 0.6rem;
+      font-size: 1rem;
+      transition: box-shadow 0.2s;
+      border: 1.5px solid #f7971e33;
+    }
+    .auth-box input:focus {
+      box-shadow: 0 0 0 2px #f7971e77;
+      outline: none;
+      border-color: #f7971e;
+    }
+    .auth-box button {
+      background: linear-gradient(90deg, #ffd700, #f7971e 80%);
+      color: #23262f;
+      border: none;
+      border-radius: 0.8rem;
+      padding: 1rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 0.7rem;
+      transition: background 0.2s, color 0.2s;
+      box-shadow: 0 2px 12px #f7971e33;
+      letter-spacing: 0.5px;
+    }
+    .auth-box button:hover {
+      background: linear-gradient(90deg, #f7971e, #ffd700 80%);
+      color: #111;
+    }
+    .auth-box .msg {
+      text-align: center;
+      min-height: 1.5em;
+      font-weight: 500;
+      font-size: 1rem;
+    }
+    .register-link {
+      text-align: center;
+      margin-top: 0.7em;
+      font-size: 1.03em;
+      color: #ffd700;
+    }
+    .register-link a {
+      color: #ffd700;
+      font-weight: 600;
+      margin-left: 6px;
+      text-decoration: underline;
+      transition: color 0.16s;
+    }
+    .register-link a:hover {
+      color: #fff3a0;
+    }
+    .welcome-text {
+      position: absolute;
+      top: 24px;
+      left: 11vw;
+      width: 90%;
+      font-size: 2.7vw;
+      font-weight: 900;
+      color: #fff;
+      text-shadow:
+        0 4px 24px #c447b7bb,
+        0 1px 0 #f7971e99;
+      letter-spacing: 1.5px;
+      z-index: 2;
+      line-height: 1.1;
+      text-transform: uppercase;
+      pointer-events: none;
+      user-select: none;
+    }
+    @media (max-width: 900px) {
+      .left { display: none; }
+      .right { flex: 1 1 100%; min-width: unset; }
+      .welcome-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="left">
+    <div class="welcome-text">З ПОВЕРНЕННЯМ У ГРУ!</div>
+  </div>
+  <div class="right">
+    <form class="auth-box" id="authForm" onsubmit="submitAuth(event)">
+      <h2>УВІЙТИ</h2>
+      <input id="email" type="email" placeholder="Електронна пошта" required>
+      <input id="password" type="password" placeholder="Пароль" required>
+      <button type="submit">УВІЙТИ</button>
+      <div class="msg" id="msg"></div>
+      <div class="register-link">
+        Немає акаунта?
+        <a href="register.html">Зареєструватися</a>
+      </div>
+    </form>
+  </div>
+  <script>
+    async function submitAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: email, password })
+        });
+        if (!res.ok) {
+          msg.style.color = 'crimson';
+          msg.textContent = await res.text();
+          return;
+        }
+        const data = await res.json();
+        if (data.token) {
+          localStorage.setItem('jwt', data.token);
+          localStorage.setItem('name', data.nickname);
+          localStorage.setItem('role', data.role);
+          msg.style.color = 'lightgreen';
+          msg.textContent = '✅ Успішний вхід!';
+          setTimeout(() => {
+            window.location.href = data.role === 'admin' ? 'admin.html' : 'lobbi.html';
+          }, 700);
+        } else {
+          msg.style.color = 'crimson';
+          msg.textContent = '❌ Не отримано токен.';
+        }
+      } catch {
+        msg.style.color = 'crimson';
+        msg.textContent = '❌ Сервер недоступний.';
+      }
+    }
+  </script>
+</body>
+</html>
