@@ -4,97 +4,117 @@
   <meta charset="UTF-8" />
   <title>Поповнення рахунку — P2P Казино</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
   <style>
     body {
       min-height: 100vh;
       margin: 0;
-      font-family: 'Montserrat', Arial, sans-serif;
-      background: linear-gradient(135deg, #fff8e7 0%, #fff4b7 60%, #ffd700 100%);
+      display: flex;
+      flex-direction: column;
+    }
+    .topup-wrap {
+      flex: 1;
       display: flex;
       justify-content: center;
       align-items: center;
+      padding: 28px 16px 56px;
     }
     .topup-form {
-      background: #fffbe6;
-      border-radius: 1.4em;
-      box-shadow: 0 6px 38px #ffd70055;
-      padding: 2.7em 2em 2em 2em;
-      max-width: 370px;
+      background: linear-gradient(165deg, var(--bg-card-start) 0%, var(--bg-card-end) 100%);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 34px 28px 30px;
+      max-width: 420px;
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 1.25em;
+      gap: 14px;
     }
     .topup-form h2 {
-      margin: 0 0 1.1em 0;
+      margin: 0;
       text-align: center;
-      color: #e5a800;
-      font-weight: 900;
-      font-size: 2em;
-      letter-spacing: 1.5px;
-      text-shadow: 0 2px 10px #ffe06644;
+      color: var(--gold-light);
+      font-size: 1.75rem;
+    }
+    .demo-hint {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      text-align: center;
+      margin-bottom: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 61, 46, 0.3);
+      border: 1px solid rgba(53, 184, 124, 0.22);
     }
     .topup-form label {
-      font-size: 1.1em;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: -6px;
+    }
+    .quick-amounts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .quick-amounts button {
+      padding: 8px 6px;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--gold-light);
+      border: 1px solid var(--gold-border);
+    }
+    .quick-amounts button:hover {
+      background: rgba(201, 162, 74, 0.14);
+      color: var(--text-primary);
+      box-shadow: none;
+    }
+    .topup-submit {
+      padding: 13px;
+      font-size: 1rem;
       font-weight: 700;
-      margin-bottom: 0.4em;
-      color: #5d4100;
-    }
-    .topup-form input {
-      padding: 1em;
-      font-size: 1.07em;
-      border-radius: 0.9em;
-      border: 1.6px solid #ffe06699;
-      background: #fffde4;
-      margin-bottom: 0.5em;
-      font-family: inherit;
-    }
-    .topup-form button {
-      background: linear-gradient(90deg, #ffe066 50%, #ffd700 100%);
-      color: #5d4100;
-      border: none;
-      border-radius: 1em;
-      padding: 1.1em;
-      font-size: 1.15em;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 3px 20px #ffd70055;
-      margin-top: 0.8em;
-      letter-spacing: 0.5px;
-      transition: background 0.14s, color 0.14s;
-    }
-    .topup-form button:hover {
-      background: linear-gradient(90deg, #ffd700, #ffe066 80%);
-      color: #4b2500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 6px;
     }
     .result-msg {
-      min-height: 2em;
-      font-weight: 700;
-      color: #10912a;
+      min-height: 1.4em;
+      font-weight: 600;
+      color: var(--status-win);
       text-align: center;
-      margin-top: 0.4em;
-      font-size: 1.07em;
+      margin-top: 2px;
+      font-size: 0.95rem;
     }
-    .result-msg.error { color: #c01216; }
-    .demo-hint {
-      color: #ac7900;
-      font-size: 0.98em;
-      text-align: center;
-      margin-bottom: 1em;
-      opacity: 0.75;
-    }
+    .result-msg.error { color: var(--status-lose); }
   </style>
 </head>
 <body>
-  <form class="topup-form" onsubmit="return submitTopup(event)">
-    <h2>Поповнення рахунку 🤑</h2>
-    <div class="demo-hint">Демо-режим — гроші не списуються!</div>
-    <label for="amount">Сума поповнення</label>
-    <input type="number" min="10" id="amount" placeholder="Введіть суму" required />
-    <button type="submit">Поповнити</button>
-    <div class="result-msg" id="result"></div>
-  </form>
+  <header class="site-header">
+    <span class="logo" onclick="window.location.href='lobbi.html'" style="cursor:pointer;">♦ P2P Казино</span>
+    <button class="back-btn" type="button" onclick="window.location.href='lobbi.html'">← Назад до лобі</button>
+  </header>
+  <div class="topup-wrap">
+    <form class="topup-form" onsubmit="return submitTopup(event)">
+      <h2>Поповнення балансу</h2>
+      <div class="demo-hint">Демо-режим — кошти нараховуються миттєво без реального списання</div>
+      <label for="amount">Сума поповнення (₴)</label>
+      <input type="number" min="10" id="amount" placeholder="Наприклад, 500" required />
+      <div class="quick-amounts">
+        <button type="button" onclick="document.getElementById('amount').value=100">+100</button>
+        <button type="button" onclick="document.getElementById('amount').value=500">+500</button>
+        <button type="button" onclick="document.getElementById('amount').value=1000">+1 000</button>
+        <button type="button" onclick="document.getElementById('amount').value=5000">+5 000</button>
+      </div>
+      <button class="topup-submit" type="submit">Поповнити рахунок</button>
+      <div class="result-msg" id="result"></div>
+    </form>
+  </div>
   <script>
     async function submitTopup(e) {
       e.preventDefault();

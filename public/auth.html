@@ -2,164 +2,164 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <title>Увійти — P2P Casino</title>
+  <title>Вхід — P2P Казино</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      height: 100%;
-      font-family: 'Segoe UI', Arial, sans-serif;
-      box-sizing: border-box;
-    }
     body {
-      display: flex;
+      margin: 0;
       min-height: 100vh;
-      background: #181a20;
-    }
-    .left {
-      flex: 1.3;
-      min-width: 350px;
-      background: linear-gradient(120deg, #f7971e 60%, #ffd700 100%);
-      background-image: url('img/fox-mascot.png');
-      background-repeat: no-repeat;
-      background-size: cover;
-      background-position: left center;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      justify-content: flex-start;
+    }
+    .auth-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      min-height: calc(100vh - 68px);
+    }
+    .left {
+      background:
+        linear-gradient(135deg, rgba(11, 11, 15, 0.45) 0%, rgba(11, 11, 15, 0.88) 100%),
+        url('img/fox-mascot.png') center center / cover no-repeat;
+      border-right: 1px solid var(--gold-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 48px;
       position: relative;
-      overflow: hidden;
-      padding: 0;
+    }
+    .welcome-card {
+      max-width: 440px;
+      background: rgba(11, 11, 15, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+    }
+    .welcome-eyebrow {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--gold-main);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .welcome-text {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      margin: 0 0 8px;
+    }
+    .welcome-sub {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
     }
     .right {
-      flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #181a20;
-      min-width: 340px;
+      padding: 32px 16px;
     }
     .auth-box {
-      background: #23262f;
-      border-radius: 2rem;
-      padding: 2.5rem 2rem 2rem 2rem;
-      box-shadow: 0 8px 40px #0007;
+      background: linear-gradient(165deg, var(--bg-card-start) 0%, var(--bg-card-end) 100%);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 36px 30px 30px;
+      box-shadow: var(--shadow-card);
       width: 100%;
-      max-width: 370px;
+      max-width: 400px;
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 1rem;
-      z-index: 4;
+      gap: 14px;
     }
     .auth-box h2 {
-      margin: 0 0 1.5rem 0;
+      margin: 0 0 6px;
       text-align: center;
-      color: #ffd700;
-      font-weight: 700;
-      letter-spacing: 1px;
-      font-size: 2rem;
+      color: var(--gold-light);
+      font-size: 1.85rem;
+    }
+    .auth-subtitle {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin: 0 0 10px;
     }
     .auth-box input {
-      background: #181a20;
-      color: #fff;
-      border: none;
-      border-radius: 0.8rem;
-      padding: 1rem;
-      margin-bottom: 0.6rem;
-      font-size: 1rem;
-      transition: box-shadow 0.2s;
-      border: 1.5px solid #f7971e33;
-    }
-    .auth-box input:focus {
-      box-shadow: 0 0 0 2px #f7971e77;
-      outline: none;
-      border-color: #f7971e;
+      width: 100%;
     }
     .auth-box button {
-      background: linear-gradient(90deg, #ffd700, #f7971e 80%);
-      color: #23262f;
-      border: none;
-      border-radius: 0.8rem;
-      padding: 1rem;
-      font-size: 1.1rem;
+      padding: 13px;
+      font-size: 0.98rem;
       font-weight: 700;
-      cursor: pointer;
-      margin-top: 0.7rem;
-      transition: background 0.2s, color 0.2s;
-      box-shadow: 0 2px 12px #f7971e33;
-      letter-spacing: 0.5px;
-    }
-    .auth-box button:hover {
-      background: linear-gradient(90deg, #f7971e, #ffd700 80%);
-      color: #111;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 6px;
     }
     .auth-box .msg {
       text-align: center;
-      min-height: 1.5em;
+      min-height: 1.4em;
       font-weight: 500;
-      font-size: 1rem;
+      font-size: 0.92rem;
     }
     .register-link {
       text-align: center;
-      margin-top: 0.7em;
-      font-size: 1.03em;
-      color: #ffd700;
+      margin-top: 4px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
     }
     .register-link a {
-      color: #ffd700;
+      color: var(--gold-light);
       font-weight: 600;
       margin-left: 6px;
-      text-decoration: underline;
-      transition: color 0.16s;
-    }
-    .register-link a:hover {
-      color: #fff3a0;
-    }
-    .welcome-text {
-      position: absolute;
-      top: 24px;
-      left: 11vw;
-      width: 90%;
-      font-size: 2.7vw;
-      font-weight: 900;
-      color: #fff;
-      text-shadow:
-        0 4px 24px #c447b7bb,
-        0 1px 0 #f7971e99;
-      letter-spacing: 1.5px;
-      z-index: 2;
-      line-height: 1.1;
-      text-transform: uppercase;
-      pointer-events: none;
-      user-select: none;
     }
     @media (max-width: 900px) {
-      .left { display: none; }
-      .right { flex: 1 1 100%; min-width: unset; }
-      .welcome-text { display: none; }
+      .auth-layout {
+        grid-template-columns: 1fr;
+      }
+      .left {
+        display: none;
+      }
+      .auth-box {
+        padding: 28px 20px 24px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="left">
-    <div class="welcome-text">З ПОВЕРНЕННЯМ У ГРУ!</div>
-  </div>
-  <div class="right">
-    <form class="auth-box" id="authForm" onsubmit="submitAuth(event)">
-      <h2>УВІЙТИ</h2>
-      <input id="email" type="email" placeholder="Електронна пошта" required>
-      <input id="password" type="password" placeholder="Пароль" required>
-      <button type="submit">УВІЙТИ</button>
-      <div class="msg" id="msg"></div>
-      <div class="register-link">
-        Немає акаунта?
-        <a href="register.html">Зареєструватися</a>
+  <header class="site-header">
+    <span class="logo" onclick="window.location.href='lobbi.html'" style="cursor:pointer;">♦ P2P Казино</span>
+    <button class="back-btn" type="button" onclick="window.location.href='lobbi.html'">← До лобі</button>
+  </header>
+  <div class="auth-layout">
+    <div class="left">
+      <div class="welcome-card">
+        <span class="welcome-eyebrow">Members Lounge</span>
+        <div class="welcome-text">З поверненням у гру</div>
+        <p class="welcome-sub">Увійдіть до свого кабінету, щоб продовжити гру за приватними столами.</p>
       </div>
-    </form>
+    </div>
+    <div class="right">
+      <form class="auth-box" id="authForm" onsubmit="submitAuth(event)">
+        <h2>Вхід</h2>
+        <p class="auth-subtitle">Введіть облікові дані вашого акаунта</p>
+        <input id="email" type="email" placeholder="Електронна пошта" required>
+        <input id="password" type="password" placeholder="Пароль" required>
+        <button type="submit">Увійти</button>
+        <div class="msg" id="msg"></div>
+        <div class="register-link">
+          Немає акаунта?
+          <a href="register.html">Зареєструватися</a>
+        </div>
+      </form>
+    </div>
   </div>
   <script>
     function demoLogin(email) {

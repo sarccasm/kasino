@@ -1,232 +1,467 @@
+/* ==========================================================================
+   P2P Казино — Unified Luxury Casino Theme
+   ========================================================================== */
+
+:root {
+  /* Core Palette */
+  --bg-primary: #0b0b0f;
+  --bg-secondary: #121017;
+  --bg-elevated: #17141d;
+  --bg-card-start: #15121a;
+  --bg-card-end: #0b0b0f;
+  --bg-input: #0e0d12;
+
+  /* Accent Gold */
+  --gold-main: #c9a24a;
+  --gold-light: #e0b86a;
+  --gold-dark: #9e7b2f;
+  --gold-border: rgba(201, 162, 74, 0.28);
+  --gold-border-strong: rgba(224, 184, 106, 0.55);
+  --gold-glow: rgba(201, 162, 74, 0.14);
+  --gold-glow-strong: rgba(201, 162, 74, 0.24);
+
+  /* Secondary Accents (Deep Emerald & Burgundy) */
+  --accent-emerald: #0f3d2e;
+  --accent-emerald-soft: rgba(15, 61, 46, 0.45);
+  --accent-burgundy: #5a0f1e;
+  --accent-burgundy-soft: rgba(90, 15, 30, 0.45);
+
+  /* Typography Colors */
+  --text-primary: #f3ecdc;
+  --text-secondary: #a8a091;
+  --text-muted: #6e675b;
+  --text-on-gold: #130f07;
+
+  /* Semantic Status */
+  --status-win: #35b87c;
+  --status-win-bg: rgba(15, 61, 46, 0.65);
+  --status-lose: #d65a62;
+  --status-lose-bg: rgba(90, 15, 30, 0.65);
+  --status-neutral: #c9a24a;
+
+  /* Fonts */
+  --font-display: 'Playfair Display', 'Cinzel', Georgia, serif;
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Layout & Effects */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition-fast: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --shadow-elevated: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Segoe UI', sans-serif;
-  background: linear-gradient(135deg, #1a1a1a, #2c3e50);
-  color: #fff;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(201, 162, 74, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 85% 95%, rgba(15, 61, 46, 0.14) 0%, transparent 50%),
+    linear-gradient(180deg, #0e0d13 0%, #0b0b0f 100%);
+}
+
+h1, h2, h3, h4, .display-title {
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-top: 0;
+}
+
+a {
+  color: var(--gold-light);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: #f3d48e;
+}
+
+/* ==========================================================================
+   Shared Header / Topbar
+   ========================================================================== */
+
+.site-header,
+.header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 36px;
+  background: rgba(11, 11, 15, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--gold-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--gold-light);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Shared Buttons & Inputs
+   ========================================================================== */
+
+button,
+.btn-gold,
+.btn-outline {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+/* Primary Gold Button */
+button,
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-main) 60%, #b58d38 100%);
+  color: var(--text-on-gold);
+  border: 1px solid rgba(255, 232, 179, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+button:hover:not(:disabled),
+.btn-gold:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #ebd08e 0%, var(--gold-light) 55%, var(--gold-main) 100%);
+  box-shadow: 0 6px 20px rgba(201, 162, 74, 0.25);
+}
+
+button:active:not(:disabled),
+.btn-gold:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Outline / Secondary Gold Button */
+.btn-outline,
+.back-btn {
+  background: transparent;
+  color: var(--gold-light);
+  border: 1px solid var(--gold-border-strong);
+  box-shadow: none;
+}
+
+.btn-outline:hover:not(:disabled),
+.back-btn:hover:not(:disabled) {
+  background: rgba(201, 162, 74, 0.1);
+  border-color: var(--gold-light);
+  color: var(--text-primary);
+  box-shadow: 0 4px 16px rgba(201, 162, 74, 0.14);
+}
+
+/* Subtle Ghost Button */
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-primary);
+  border-color: var(--gold-border);
+}
+
+/* Form Inputs & Selects */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+select {
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid rgba(201, 162, 74, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+input::placeholder {
+  color: var(--text-muted);
+}
+
+input:focus,
+select:focus {
+  border-color: var(--gold-light);
+  box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.15);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 162, 74, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 162, 74, 0.5);
+}
+
+/* ==========================================================================
+   Rock-Paper-Scissors (game.html) Styles
+   ========================================================================== */
+
+.rps-page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 100vh;
+  padding: 0 16px 48px;
 }
 
-h1 {
-  margin-top: 2rem;
-  font-size: 2rem;
-  color: #f1c40f;
-  text-shadow: 1px 1px 2px #000;
+.rps-page h1 {
+  margin: 36px 0 20px;
+  font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+  color: var(--gold-light);
+  text-align: center;
+  letter-spacing: 0.05em;
 }
 
 #betBox {
-  background: #222;
-  padding: 2rem;
-  margin-top: 2rem;
-  border-radius: 1.5rem;
-  box-shadow: 0 0 20px rgba(255, 193, 7, 0.3);
+  background: linear-gradient(160deg, var(--bg-card-start) 0%, var(--bg-card-end) 100%);
+  border: 1px solid var(--gold-border);
+  padding: 28px 32px;
+  margin-top: 12px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: 16px;
   flex-wrap: wrap;
+  width: 100%;
+  max-width: 560px;
 }
 
 #betBox label {
-  color: #f1c40f;
-  font-size: 1.2rem;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 #betInput {
-  padding: 0.6rem 1rem;
-  font-size: 1rem;
-  border-radius: 0.75rem;
-  border: 1px solid #ccc;
-  min-width: 100px;
+  width: 130px;
   text-align: center;
-}
-
-#betBox button {
-  background: #f39c12;
-  color: white;
-  border: none;
-  padding: 0.7rem 1.5rem;
-  font-size: 1rem;
-  border-radius: 2rem;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-#betBox button:hover {
-  background: #e67e22;
+  font-weight: 600;
 }
 
 #gameUI {
-  background: #222;
-  padding: 2rem;
-  margin: 2rem 1rem;
-  border-radius: 1.5rem;
-  box-shadow: 0 0 25px rgba(0,0,0,0.6);
-  width: 90%;
-  max-width: 600px;
+  background: linear-gradient(165deg, var(--bg-card-start) 0%, var(--bg-card-end) 100%);
+  border: 1px solid var(--gold-border);
+  padding: 28px 26px;
+  margin: 16px auto;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  width: 100%;
+  max-width: 640px;
   text-align: center;
   position: relative;
 }
 
 #balance {
-  font-size: 1.2rem;
-  margin-bottom: 1rem;
-  color: #f39c12;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--gold-light);
+  letter-spacing: 0.02em;
 }
 
 #stats {
-  margin: 1rem 0;
-  font-size: 1rem;
-  color: #f1c40f;
-}
-
-button {
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-  margin: 0.5rem;
-  border: none;
-  border-radius: 0.75rem;
-  background-color: #f39c12;
-  color: white;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-button:hover {
-  background-color: #e67e22;
+  margin: 12px 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
 }
 
 #status {
-  margin: 1rem 0;
-  font-weight: bold;
+  margin: 16px 0 8px;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 #names {
-  font-size: 1rem;
-  margin-bottom: 1rem;
-  color: #ccc;
+  font-size: 0.92rem;
+  margin-bottom: 18px;
+  color: var(--text-secondary);
+}
+
+#game {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0;
 }
 
 #game button {
-  width: 30%;
-  min-width: 100px;
+  min-width: 130px;
+  flex: 1 1 120px;
+  max-width: 170px;
 }
 
 #result {
-  margin-top: 1.5rem;
+  margin-top: 20px;
   font-size: 1rem;
-  background: #333;
-  padding: 1rem;
-  border-radius: 1rem;
-  transition: all 0.3s ease;
-}
-
-#history {
-  margin-top: 1.5rem;
-  text-align: left;
-  font-size: 0.9rem;
-  max-height: 300px;
-  overflow-y: auto;
-}
-
-.record {
-  background: #2c3e50;
-  padding: 1rem;
-  border-radius: 1rem;
-  margin-bottom: 1rem;
-  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(201, 162, 74, 0.16);
+  padding: 20px 16px;
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
 #result.win {
-  background-color: #2ecc71;
-  animation: pop 0.4s ease-out;
+  background: var(--status-win-bg);
+  border-color: rgba(53, 184, 124, 0.45);
 }
+
 #result.lose {
-  background-color: #e74c3c;
-  animation: shake 0.4s ease-in-out;
+  background: var(--status-lose-bg);
+  border-color: rgba(214, 90, 98, 0.45);
 }
+
 #result.draw {
-  background-color: #95a5a6;
-  animation: fade 0.5s ease-in;
+  background: rgba(201, 162, 74, 0.08);
+  border-color: var(--gold-border);
 }
 
-@keyframes pop {
-  0% { transform: scale(0.7); opacity: 0.3; }
-  100% { transform: scale(1); opacity: 1; }
+#history {
+  margin-top: 22px;
+  text-align: left;
+  font-size: 0.9rem;
+  max-height: 280px;
+  overflow-y: auto;
 }
 
-@keyframes shake {
-  0% { transform: translateX(-5px); }
-  25% { transform: translateX(5px); }
-  50% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
-  100% { transform: translateX(0); }
+#history h3 {
+  font-size: 1.1rem;
+  color: var(--gold-light);
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--gold-border);
+  padding-bottom: 8px;
 }
 
-@keyframes fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.record {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(201, 162, 74, 0.15);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  color: var(--text-secondary);
+}
+
+.record b {
+  color: var(--text-primary);
 }
 
 .side-panel {
   position: fixed;
   top: 0;
-  right: -300px;
-  width: 300px;
+  right: 0;
+  transform: translateX(105%);
+  width: min(320px, 100vw);
   height: 100%;
-  background: #111;
-  color: white;
-  box-shadow: -3px 0 10px rgba(0, 0, 0, 0.5);
-  padding: 1rem;
-  transition: right 0.3s ease;
+  background: #100e14;
+  border-left: 1px solid var(--gold-border);
+  color: var(--text-primary);
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.75);
+  padding: 24px 20px;
+  transition: transform var(--transition-fast);
   overflow-y: auto;
   z-index: 1000;
 }
 
 .side-panel.open {
-  right: 0;
+  transform: translateX(0);
+}
+
+.side-panel h3 {
+  color: var(--gold-light);
+  border-bottom: 1px solid var(--gold-border);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .leader {
-  margin-bottom: 1rem;
-  background: #2c3e50;
-  padding: 0.75rem;
-  border-radius: 0.75rem;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+  margin-bottom: 10px;
+  background: linear-gradient(145deg, rgba(21, 18, 26, 0.95), rgba(15, 61, 46, 0.25));
+  border: 1px solid var(--gold-border);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.94rem;
 }
 
 @media (max-width: 600px) {
-  #gameUI {
-    padding: 1rem;
-  }
-
-  #game button {
-    width: 80%;
-    margin-bottom: 0.5rem;
-  }
-
-  button {
-    width: 90%;
+  .site-header,
+  .header {
+    padding: 14px 16px;
   }
 
   #betBox {
     flex-direction: column;
-    padding: 1rem;
+    padding: 20px 16px;
   }
 
-  #betInput, #betBox button {
+  #betInput,
+  #betBox button {
     width: 100%;
   }
 
-  .side-panel {
-    width: 100%;
-    right: -100%;
-  }
-
-  .side-panel.open {
-    right: 0;
+  #gameUI {
+    padding: 20px 14px;
   }
 }

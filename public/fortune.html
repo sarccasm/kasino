@@ -2,190 +2,176 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <title>Wheel of Fortune — Казино</title>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Колесо Фортуни | P2P Казино</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
   <style>
     body {
-      background: radial-gradient(ellipse at top, #47105e 0%, #161c30 100%);
-      font-family: 'Montserrat', sans-serif;
-      color: #fff;
       margin: 0;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
-    .fortune-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .fortune-main {
       width: 100%;
-      max-width: 540px;
-      margin: 40px auto 0 auto;
-      gap: 10px;
+      max-width: 720px;
+      padding: 24px 16px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
-    .fortune-header h2 {
-      font-size: 2.4em;
-      letter-spacing: 1.5px;
-      color: #ffe066;
-      text-shadow: 0 2px 30px #fff8, 0 2px 10px #ffd70099;
-      margin: 0;
+    .fortune-title {
+      font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+      color: var(--gold-light);
+      margin: 4px 0 6px;
+      text-align: center;
     }
-    .fortune-header button {
-      background: linear-gradient(90deg,#ffe066,#ffd700 90%);
-      color: #1a1144;
-      font-weight: 900;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 28px;
-      cursor: pointer;
-      font-size: 1.09em;
-      box-shadow: 0 3px 22px #fff5;
-      transition: background 0.15s;
-    }
-    .fortune-header button:hover {background:#ffd52a;}
     .balance {
-      margin: 18px 0 18px 0;
-      font-size: 1.22em;
-      color: #ffe066;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-shadow: 0 2px 9px #fff4;
+      margin: 0 0 22px;
+      font-size: 1.05rem;
+      color: var(--gold-light);
+      font-weight: 600;
       text-align: center;
     }
     .wheel-box {
       position: relative;
-      margin: 0 auto 0 auto;
-      width: 420px; height: 420px;
-      display: flex; align-items: center; justify-content: center;
+      margin: 8px auto 0;
+      width: min(380px, calc(100vw - 32px));
+      height: min(380px, calc(100vw - 32px));
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    #wheelSvg {width: 390px; height: 390px; transition: transform 4s cubic-bezier(.14,.77,.37,1.21);}
+    #wheelSvg {
+      width: 100%;
+      height: 100%;
+      transition: transform 4s cubic-bezier(.14,.77,.37,1.21);
+      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.75));
+    }
     .arrow {
       position: absolute;
       left: 50%;
-      top: -32px;
-      transform: translateX(-50%);
+      top: -22px;
+      transform: translateX(-50%) rotate(180deg);
       z-index: 2;
-      width: 72px;
-      height: 68px;
+      width: 44px;
+      height: 42px;
       pointer-events: none;
     }
     .bet-btns {
       display: flex;
       justify-content: center;
-      gap: 18px;
-      margin: 36px 0 8px 0;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 28px 0 14px;
     }
     .bet-btn {
-      border: none;
-      border-radius: 12px;
-      padding: 0.68em 1.8em;
-      font-size: 1.13em;
-      font-weight: 900;
-      color: #fff;
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
       cursor: pointer;
-      outline: 2.5px solid #ffe06633;
-      background: #222;
-      box-shadow: 0 2px 12px #ffd70044;
-      transition: background 0.13s, box-shadow 0.13s, color 0.13s;
+      background: #17141d;
+      transition: all var(--transition-fast);
     }
-    .bet-btn.selected {background: #ffe066; color: #170f0c; box-shadow: 0 0 14px #ffe066aa;}
+    .bet-btn:hover {
+      border-color: var(--gold-light);
+    }
+    .bet-btn.selected {
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-main) 100%) !important;
+      color: var(--text-on-gold);
+      border-color: var(--gold-light);
+      box-shadow: 0 4px 16px rgba(201, 162, 74, 0.25);
+    }
     .controls-row {
-      margin: 8px 0 15px 0;
+      margin: 6px 0 14px;
       display: flex;
-      gap: 13px;
+      gap: 12px;
       justify-content: center;
       align-items: center;
+      flex-wrap: wrap;
     }
     .bet-input {
-      width: 85px;
-      padding: 10px 10px;
-      font-size: 1.13em;
-      border-radius: 10px;
-      border: 2px solid #ffe06655;
-      background: #fff;
-      color: #222;
-      font-weight: bold;
-      margin-right: 6px;
+      width: 110px;
+      text-align: center;
+      font-weight: 600;
     }
     .btn-spin {
-      background: linear-gradient(90deg,#ffe066,#ffd700 90%);
-      color: #2e2100;
-      font-weight: 900;
-      border: none;
-      border-radius: 12px;
-      padding: 13px 40px;
-      cursor: pointer;
-      font-size: 1.21em;
-      box-shadow: 0 2px 16px #ffd70085, 0 1px 8px #fff6 inset;
-      transition: background 0.13s;
+      padding: 11px 34px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
-    .btn-spin:active {background:#ffd52a;}
     .result {
-      margin: 16px 0 0 0;
-      font-size: 1.35em;
-      font-weight: 900;
+      margin: 12px 0 0;
+      font-size: 1.1rem;
+      font-weight: 600;
       text-align: center;
-      min-height: 38px;
-      letter-spacing: 0.4px;
+      min-height: 32px;
     }
     .history {
-      margin: 20px 0 0 0;
+      margin: 16px 0 0;
       display: flex;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
       justify-content: center;
     }
     .history-elem {
-      background: #ffe066;
-      color: #2b113b;
-      border-radius: 8px;
-      font-size: 1.06em;
-      padding: 8px 17px;
-      font-weight: 900;
-      box-shadow: 0 2px 9px #2224;
+      background: #17141d;
+      color: var(--text-primary);
+      border: 1px solid var(--gold-border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      padding: 6px 13px;
+      font-weight: 600;
     }
-    .history-elem.jackpot {background: #f83159; color: #fff;}
-    @media (max-width: 600px) {
-      .fortune-header {max-width: 98vw;}
-      .wheel-box {width: 98vw; height: 98vw; max-width: 390px; max-height: 390px;}
-      #wheelSvg {width: 98vw; height: 98vw; max-width: 390px; max-height: 390px;}
+    .history-elem.jackpot {
+      border-color: var(--gold-light);
+      color: var(--gold-light);
     }
   </style>
 </head>
 <body>
-  <div class="fortune-header">
-    <h2>🎡 Колесо Фортуни</h2>
-    <button onclick="window.location.href='lobbi.html'">← До лобі</button>
-  </div>
-  <div class="balance" id="balance"></div>
-  <div class="wheel-box">
-    <svg id="wheelSvg" viewBox="0 0 390 390"></svg>
-    <svg class="arrow" viewBox="0 0 72 68">
-      <polygon points="36,0 60,58 12,58" fill="#ffe066" stroke="#e8bb11" stroke-width="4"/>
-      <ellipse cx="36" cy="61" rx="14" ry="7" fill="#fff7"/>
-      <ellipse cx="36" cy="61" rx="7" ry="3.3" fill="#fff7"/>
-      <circle cx="36" cy="10" r="6" fill="#fff" stroke="#ffe066" stroke-width="3"/>
-    </svg>
-  </div>
-  <div class="bet-btns" id="betBtns"></div>
-  <div class="controls-row">
-    <input type="number" id="betSum" class="bet-input" value="10" min="10" max="1000">
-    <button class="btn-spin" id="spinBtn">Крутити!</button>
-  </div>
-  <div class="result" id="result"></div>
-  <div class="history" id="history"></div>
+  <header class="site-header">
+    <span class="logo" onclick="window.location.href='lobbi.html'" style="cursor:pointer;">♦ P2P Казино</span>
+    <button class="back-btn" onclick="window.location.href='lobbi.html'">← Назад до лобі</button>
+  </header>
+  <main class="fortune-main">
+    <h1 class="fortune-title">Колесо Фортуни</h1>
+    <div class="balance" id="balance"></div>
+    <div class="wheel-box">
+      <svg id="wheelSvg" viewBox="0 0 390 390"></svg>
+      <svg class="arrow" viewBox="0 0 72 68">
+        <polygon points="36,0 58,56 14,56" fill="#e0b86a" stroke="#9e7b2f" stroke-width="3"/>
+      </svg>
+    </div>
+    <div class="bet-btns" id="betBtns"></div>
+    <div class="controls-row">
+      <input type="number" id="betSum" class="bet-input" value="10" min="10" max="1000">
+      <button class="btn-spin" id="spinBtn">Крутити</button>
+    </div>
+    <div class="result" id="result"></div>
+    <div class="history" id="history"></div>
+  </main>
   <audio id="spinSound" src="sounds/roulette.wav"></audio>
   <audio id="winSound" src="sounds/win.wav"></audio>
   <audio id="loseSound" src="sounds/lose.wav"></audio>
   <script>
     const sectors = [
-      {label:"1",color:"#db2121",coeff:2},
-      {label:"2",color:"#38a9e4",coeff:3},
-      {label:"5",color:"#ffe066",coeff:6},
-      {label:"10",color:"#19ff8b",coeff:11},
-      {label:"20",color:"#bb26e5",coeff:21},
-      {label:"50",color:"#252a35",coeff:51},
-      {label:"JACKPOT",color:"#f83159",coeff:101}
+      {label:"1",color:"#17141d",coeff:2},
+      {label:"2",color:"#0f3d2e",coeff:3},
+      {label:"5",color:"#231c2b",coeff:6},
+      {label:"10",color:"#5a0f1e",coeff:11},
+      {label:"20",color:"#152822",coeff:21},
+      {label:"50",color:"#2d1720",coeff:51},
+      {label:"JACKPOT",color:"#8c6922",coeff:101}
     ];
     let balance = parseInt(localStorage.getItem("balance") || "1000");
     function updateBalance(){
@@ -204,32 +190,32 @@
       let path=document.createElementNS("http://www.w3.org/2000/svg","path");
       path.setAttribute("d",`M${cx},${cy} L${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2} Z`);
       path.setAttribute("fill",sectors[i].color);
-      path.setAttribute("stroke","#ffe066");
-      path.setAttribute("stroke-width","6");
+      path.setAttribute("stroke","#c9a24a");
+      path.setAttribute("stroke-width","2");
       svg.appendChild(path);
 
       let lampA=(a1+a2)/2;
-      let lx=cx+(r-16)*Math.cos(lampA),ly=cy+(r-16)*Math.sin(lampA);
+      let lx=cx+(r-14)*Math.cos(lampA),ly=cy+(r-14)*Math.sin(lampA);
       let lamp=document.createElementNS("http://www.w3.org/2000/svg","circle");
-      lamp.setAttribute("cx",lx);lamp.setAttribute("cy",ly);lamp.setAttribute("r",9);
-      lamp.setAttribute("fill","#ffe066");lamp.setAttribute("stroke","#fff9");lamp.setAttribute("stroke-width","2");
+      lamp.setAttribute("cx",lx);lamp.setAttribute("cy",ly);lamp.setAttribute("r",4.5);
+      lamp.setAttribute("fill","#e0b86a");lamp.setAttribute("stroke","#121017");lamp.setAttribute("stroke-width","1.5");
       svg.appendChild(lamp);
 
-      let ang=(a1+a2)/2,tx=cx+(r-67)*Math.cos(ang),ty=cy+(r-67)*Math.sin(ang)+16;
+      let ang=(a1+a2)/2,tx=cx+(r-65)*Math.cos(ang),ty=cy+(r-65)*Math.sin(ang)+8;
       let text=document.createElementNS("http://www.w3.org/2000/svg","text");
       text.setAttribute("x",tx);text.setAttribute("y",ty);
       text.setAttribute("text-anchor","middle");
-      text.setAttribute("font-size",i===6?"38":"32");
+      text.setAttribute("font-size",i===6?"18":"24");
       text.setAttribute("font-weight","bold");
-      text.setAttribute("fill",i===6?"#fff":"#2b113b");
-      text.setAttribute("font-family","Montserrat,sans-serif");
+      text.setAttribute("fill","#f3ecdc");
+      text.setAttribute("font-family","Playfair Display,serif");
       text.textContent=sectors[i].label;
       svg.appendChild(text);
     }
     let center=document.createElementNS("http://www.w3.org/2000/svg","circle");
-    center.setAttribute("cx",cx);center.setAttribute("cy",cy);center.setAttribute("r",66);
-    center.setAttribute("fill","#ffe066");
-    center.setAttribute("stroke","#fff");center.setAttribute("stroke-width","5");
+    center.setAttribute("cx",cx);center.setAttribute("cy",cy);center.setAttribute("r",48);
+    center.setAttribute("fill","#121017");
+    center.setAttribute("stroke","#c9a24a");center.setAttribute("stroke-width","3");
     svg.appendChild(center);
 
     const betBtns=document.getElementById("betBtns");

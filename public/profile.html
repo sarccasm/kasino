@@ -2,92 +2,160 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <title>User Profile | P2P Casino</title>
+  <title>Профіль гравця | P2P Казино</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
   <style>
     body {
       margin: 0;
-      background: linear-gradient(135deg, #1a1a1a, #2c3e50);
-      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .profile-wrap {
+      flex: 1;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      color: #fff;
+      padding: 28px 16px 56px;
     }
     .profile-box {
-      background: #111;
-      padding: 2rem;
-      border-radius: 1rem;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
-      max-width: 400px;
-      width: 90%;
+      background: linear-gradient(165deg, var(--bg-card-start) 0%, var(--bg-card-end) 100%);
+      border: 1px solid var(--gold-border);
+      padding: 32px 26px 28px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      max-width: 460px;
+      width: 100%;
       text-align: center;
+    }
+    .avatar-main {
+      margin: 0 auto 14px;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: #17141d;
+      border: 1.5px solid var(--gold-main);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
     }
     .avatar-choose {
       display: flex;
       justify-content: center;
-      gap: 1.1em;
-      margin: 1.2em 0 0.8em 0;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 18px;
     }
     .avatar-choose img {
-      width: 56px; height: 56px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      border: 2px solid #ffe066;
-      background: #232;
+      border: 1px solid var(--gold-border);
+      background: #17141d;
       cursor: pointer;
-      transition: box-shadow .18s;
-      box-shadow: 0 0 10px #ffe06644;
-      opacity: 0.65;
+      transition: all var(--transition-fast);
+      opacity: 0.6;
+    }
+    .avatar-choose img:hover {
+      opacity: 0.9;
+      border-color: var(--gold-light);
     }
     .avatar-choose img.selected {
-      box-shadow: 0 0 0 5px #ffe066, 0 0 18px #ffd70055;
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 2px rgba(224, 184, 106, 0.35);
       opacity: 1;
-      background: #2a2a2a;
     }
-    .avatar-main {
-      margin: 0 auto 1em auto;
-      width: 88px; height: 88px;
-      border-radius: 50%;
-      background: #232;
-      border: 3px solid #ffe066;
-      box-shadow: 0 0 20px #ffe06633, 0 2px 8px #111a;
+    .profile-box h2 {
+      color: var(--gold-light);
+      margin-bottom: 16px;
+      font-size: 1.65rem;
+    }
+    .profile-meta {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(201, 162, 74, 0.16);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      text-align: left;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.93rem;
+    }
+    .profile-meta p {
+      margin: 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--text-secondary);
+    }
+    .profile-meta span {
+      color: var(--text-primary);
+      font-weight: 600;
+      word-break: break-all;
+    }
+    #balanceText {
+      color: var(--gold-light) !important;
+    }
+    .profile-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .profile-inputs input {
+      width: 100%;
+    }
+    .profile-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
       justify-content: center;
+      margin-top: 18px;
     }
-    .profile-box h2 { color: #f1c40f; margin-bottom: 1rem; }
-    .profile-box p { margin: 0.5rem 0; }
-    input {
-      width: 100%; padding: 0.5rem; margin: 0.5rem 0;
-      border-radius: 0.5rem; border: 1px solid #ccc; box-sizing: border-box;
+    .profile-actions button {
+      flex: 1 1 125px;
     }
-    button {
-      margin-top: 1rem; padding: 0.6rem 1.2rem; background-color: #f39c12;
-      border: none; border-radius: 0.5rem; color: white; font-size: 1rem;
-      cursor: pointer; transition: background 0.3s; margin-right: 0.5rem;
+    #msg {
+      margin: 14px 0 0;
+      font-size: 0.92rem;
+      min-height: 1.2em;
     }
-    button:hover { background-color: #e67e22; }
   </style>
 </head>
 <body>
-  <div class="profile-box">
-    <div class="avatar-main" id="avatarMain">
-      <!-- Avatar SVG вставляється тут через JS -->
+  <header class="site-header">
+    <span class="logo" onclick="window.location.href='lobbi.html'" style="cursor:pointer;">♦ P2P Казино</span>
+    <button class="back-btn" onclick="goToLobby()">← Назад до лобі</button>
+  </header>
+  <div class="profile-wrap">
+    <div class="profile-box">
+      <div class="avatar-main" id="avatarMain"></div>
+      <div class="avatar-choose" id="avatarChoose"></div>
+      <h2>Профіль гравця</h2>
+      <div class="profile-meta">
+        <p>Нікнейм <span id="nicknameText"></span></p>
+        <p>Пошта <span id="emailText"></span></p>
+        <p>Баланс <span id="balanceText"></span></p>
+      </div>
+      <div class="profile-inputs">
+        <input type="text" id="nicknameInput" placeholder="Новий нікнейм" />
+        <input type="email" id="emailInput" placeholder="Новий email" />
+        <input type="password" id="oldPassword" placeholder="Поточний пароль" />
+        <input type="password" id="newPassword" placeholder="Новий пароль" />
+      </div>
+      <div class="profile-actions">
+        <button onclick="updateProfile()">Зберегти</button>
+        <button class="btn-outline" onclick="goToLobby()">До лобі</button>
+        <button class="btn-ghost" onclick="logout()">Вийти</button>
+      </div>
+      <p id="msg"></p>
     </div>
-    <div class="avatar-choose" id="avatarChoose"></div>
-    <h2>👤 User Profile</h2>
-    <p><b>Nickname:</b> <span id="nicknameText"></span></p>
-    <input type="text" id="nicknameInput" placeholder="New nickname" />
-    <p><b>Email:</b> <span id="emailText"></span></p>
-    <input type="email" id="emailInput" placeholder="New email" />
-    <p><b>Balance:</b> 💰 <span id="balanceText"></span></p>
-    <input type="password" id="oldPassword" placeholder="Current password" />
-    <input type="password" id="newPassword" placeholder="New password" />
-    <button onclick="updateProfile()">Save Changes</button>
-    <button onclick="logout()">Log out</button>
-    <button onclick="goToLobby()">Back to Lobby</button>
-    <p id="msg"></p>
   </div>
   <script>
     // SVG-аватарки (6 різних)
