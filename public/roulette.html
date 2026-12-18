@@ -108,8 +108,6 @@
     }
     .roulette-table-scroll {
       width: 100%;
-      overflow-x: auto;
-      padding-bottom: 6px;
     }
     .roulette-table {
       display: flex;
@@ -117,19 +115,28 @@
       gap: 4px;
       margin-bottom: 16px;
       align-items: center;
-      min-width: 500px;
+      width: 100%;
     }
-    .row { display: flex; }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 3px;
+      width: 100%;
+    }
+    .row:first-child {
+      grid-template-columns: 1fr;
+      max-width: 160px;
+    }
     .cell, .bet-cell {
-      width: 40px;
+      width: 100%;
       height: 36px;
-      margin: 1px;
+      margin: 0;
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 6px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
       border: 1px solid rgba(201, 162, 74, 0.28);
       user-select: none;
@@ -137,7 +144,7 @@
     }
     .cell.red { background: #5a0f1e; color: var(--text-primary); }
     .cell.black { background: #151319; color: var(--text-primary); }
-    .cell.green { background: #0f3d2e; color: var(--gold-light); width: 126px; }
+    .cell.green { background: #0f3d2e; color: var(--gold-light); width: 100%; }
     .cell:hover, .bet-cell:hover {
       border-color: var(--gold-light);
     }
@@ -150,23 +157,28 @@
       color: var(--text-on-gold) !important;
     }
     .bet-row {
-      display: flex;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
       margin: 6px 0 0;
-      flex-wrap: wrap;
-      justify-content: center;
+      width: 100%;
     }
     .bet-cell {
       background: rgba(255, 255, 255, 0.04);
       color: var(--text-primary);
       border: 1px solid var(--gold-border);
-      width: auto;
-      min-width: 74px;
-      padding: 0 10px;
-      font-size: 0.85rem;
+      padding: 0 4px;
+      font-size: 0.82rem;
     }
     .bet-cell.red { background: #5a0f1e; color: var(--text-primary); }
     .bet-cell.black { background: #151319; color: var(--text-primary); }
+
+    @media (max-width: 560px) {
+      .row { gap: 2px; }
+      .cell { height: 32px; font-size: 0.74rem; border-radius: 4px; }
+      .bet-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+      .bet-cell { height: 34px; font-size: 0.78rem; }
+    }
 
     .chip-row {
       margin: 12px 0 18px;
