@@ -2,12 +2,13 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <title>Поповнення рахунку — P2P Казино</title>
+  <title>Каса — Поповнення та Виведення | P2P Казино</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="style.css"/>
+  <script src="casino-engine.js"></script>
   <style>
     body {
       min-height: 100vh;
@@ -18,17 +19,18 @@
     .topup-wrap {
       flex: 1;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
       padding: 28px 16px 56px;
+      gap: 22px;
     }
     .topup-form {
       background: linear-gradient(165deg, var(--bg-card-start) 0%, var(--bg-card-end) 100%);
       border: 1px solid var(--gold-border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
-      padding: 34px 28px 30px;
-      max-width: 420px;
+      padding: 30px 26px 28px;
+      max-width: 460px;
       width: 100%;
       display: flex;
       flex-direction: column;
@@ -41,31 +43,74 @@
       color: var(--gold-light);
       font-size: 1.75rem;
     }
+    .current-bal-box {
+      text-align: center;
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(201, 162, 74, 0.16);
+    }
+    .current-bal-box b {
+      color: var(--gold-light);
+      font-size: 1.15rem;
+    }
+    .cashier-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tab-btn {
+      padding: 9px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--gold-border);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-main) 100%);
+      color: var(--text-on-gold);
+      border-color: var(--gold-light);
+    }
     .demo-hint {
       color: var(--text-secondary);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       text-align: center;
-      margin-bottom: 6px;
       padding: 8px 12px;
       border-radius: var(--radius-sm);
       background: rgba(15, 61, 46, 0.3);
       border: 1px solid rgba(53, 184, 124, 0.22);
     }
     .topup-form label {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 500;
       color: var(--text-secondary);
       margin-bottom: -6px;
+    }
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .method-btn {
+      padding: 9px 6px;
+      font-size: 0.82rem;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      border: 1px solid var(--gold-border);
+    }
+    .method-btn.active {
+      border-color: var(--gold-light);
+      color: var(--gold-light);
+      background: rgba(201, 162, 74, 0.12);
     }
     .quick-amounts {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-top: 2px;
     }
     .quick-amounts button {
       padding: 8px 6px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       background: rgba(255, 255, 255, 0.03);
       color: var(--gold-light);
       border: 1px solid var(--gold-border);
@@ -77,21 +122,42 @@
     }
     .topup-submit {
       padding: 13px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin-top: 6px;
+      margin-top: 4px;
     }
     .result-msg {
       min-height: 1.4em;
       font-weight: 600;
       color: var(--status-win);
       text-align: center;
-      margin-top: 2px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     .result-msg.error { color: var(--status-lose); }
+    .tx-card {
+      background: linear-gradient(165deg, var(--bg-card-start) 0%, var(--bg-card-end) 100%);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      max-width: 460px;
+      width: 100%;
+    }
+    .tx-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+      color: var(--gold-light);
+    }
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(201, 162, 74, 0.14);
+      font-size: 0.86rem;
+    }
+    .tx-item:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
@@ -99,54 +165,158 @@
     <span class="logo" onclick="window.location.href='lobbi.html'" style="cursor:pointer;">♦ P2P Казино</span>
     <button class="back-btn" type="button" onclick="window.location.href='lobbi.html'">← Назад до лобі</button>
   </header>
+
   <div class="topup-wrap">
     <form class="topup-form" onsubmit="return submitTopup(event)">
-      <h2>Поповнення балансу</h2>
-      <div class="demo-hint">Демо-режим — кошти нараховуються миттєво без реального списання</div>
-      <label for="amount">Сума поповнення (₴)</label>
-      <input type="number" min="10" id="amount" placeholder="Наприклад, 500" required />
-      <div class="quick-amounts">
-        <button type="button" onclick="document.getElementById('amount').value=100">+100</button>
-        <button type="button" onclick="document.getElementById('amount').value=500">+500</button>
-        <button type="button" onclick="document.getElementById('amount').value=1000">+1 000</button>
-        <button type="button" onclick="document.getElementById('amount').value=5000">+5 000</button>
+      <h2>Каса клубу</h2>
+      <div class="current-bal-box">Доступний баланс: <b id="curBal">...</b> ₴</div>
+
+      <div class="cashier-tabs">
+        <button type="button" class="tab-btn active" id="tabDeposit" onclick="switchMode('deposit')">Поповнення</button>
+        <button type="button" class="tab-btn" id="tabWithdraw" onclick="switchMode('withdraw')">Виведення</button>
       </div>
-      <button class="topup-submit" type="submit">Поповнити рахунок</button>
+
+      <div class="demo-hint" id="modeHint">Миттєве зарахування коштів на ігровий баланс (Демо-шлюз)</div>
+
+      <label>Платіжний метод</label>
+      <div class="method-grid" id="methodGrid">
+        <button type="button" class="method-btn active" data-method="Visa / MC">Visa / MC</button>
+        <button type="button" class="method-btn" data-method="Apple / GPay">Apple / GPay</button>
+        <button type="button" class="method-btn" data-method="USDT TRC-20">USDT TRC-20</button>
+      </div>
+
+      <div id="withdrawTargetBox" style="display:none;flex-direction:column;gap:8px;">
+        <label for="cardTarget" style="margin-bottom:0;">Реквізити отримувача (картка або гаманець)</label>
+        <input type="text" id="cardTarget" placeholder="4441 •••• •••• 8890 або T..." />
+      </div>
+
+      <label for="amount" id="amountLabel">Сума поповнення (10 – 14 999 ₴)</label>
+      <input type="number" min="10" max="14999" id="amount" placeholder="Наприклад, 500" value="500" required />
+
+      <div class="quick-amounts">
+        <button type="button" onclick="setAmt(100)">100 ₴</button>
+        <button type="button" onclick="setAmt(500)">500 ₴</button>
+        <button type="button" onclick="setAmt(1000)">1 000 ₴</button>
+        <button type="button" onclick="setAmt(5000)">5 000 ₴</button>
+      </div>
+
+      <button class="topup-submit" id="submitBtn" type="submit">Поповнити рахунок</button>
       <div class="result-msg" id="result"></div>
     </form>
+
+    <div class="tx-card">
+      <h3>Історія касових операцій</h3>
+      <div id="cashierHistory"></div>
+    </div>
   </div>
+
   <script>
+    let mode = "deposit";
+    let method = "Visa / MC";
+
+    document.querySelectorAll(".method-btn").forEach(btn => {
+      btn.onclick = () => {
+        method = btn.dataset.method;
+        document.querySelectorAll(".method-btn").forEach(b => b.classList.toggle("active", b === btn));
+      };
+    });
+
+    function setAmt(val) {
+      document.getElementById("amount").value = val;
+    }
+
+    function refreshUI() {
+      document.getElementById("curBal").textContent = CasinoEngine.getBalance();
+      const txs = CasinoEngine.getTransactions().filter(
+        t => t.type === "deposit" || t.type === "withdraw" || t.type === "bonus"
+      );
+      const box = document.getElementById("cashierHistory");
+      if (!txs.length) {
+        box.innerHTML = `<div style="color:var(--text-secondary);font-size:0.86rem;">Касових операцій ще немає.</div>`;
+        return;
+      }
+      box.innerHTML = txs.slice(0, 6).map(t => `
+        <div class="tx-item">
+          <div>
+            <b style="color:var(--text-primary)">${t.game}</b><br>
+            <span style="color:var(--text-muted);font-size:0.78rem;">${t.note} · ${new Date(t.time).toLocaleTimeString()}</span>
+          </div>
+          <div style="font-weight:700;color:${t.delta >= 0 ? 'var(--status-win)' : 'var(--gold-light)'}">
+            ${t.delta >= 0 ? '+' + t.delta : t.delta} ₴
+          </div>
+        </div>
+      `).join("");
+    }
+    refreshUI();
+
+    function switchMode(next) {
+      mode = next;
+      document.getElementById("tabDeposit").classList.toggle("active", mode === "deposit");
+      document.getElementById("tabWithdraw").classList.toggle("active", mode === "withdraw");
+      document.getElementById("withdrawTargetBox").style.display = mode === "withdraw" ? "flex" : "none";
+      document.getElementById("amountLabel").textContent =
+        mode === "deposit" ? "Сума поповнення (10 – 14 999 ₴)" : "Сума виведення (від 100 ₴)";
+      document.getElementById("submitBtn").textContent =
+        mode === "deposit" ? "Поповнити рахунок" : "Вивести кошти";
+      document.getElementById("modeHint").textContent =
+        mode === "deposit"
+          ? "Миттєве зарахування коштів на ігровий баланс (Демо-шлюз)"
+          : "Миттєва виплата з ігрового балансу на вказані реквізити";
+      document.getElementById("result").textContent = "";
+    }
+
     async function submitTopup(e) {
       e.preventDefault();
-      const amount = +document.getElementById('amount').value;
+      const amount = Math.floor(+document.getElementById('amount').value);
       const result = document.getElementById('result');
       result.textContent = '';
       result.classList.remove('error');
 
-      if (!amount || amount < 10) {
-        result.textContent = 'Мінімум 10 грн!';
-        result.classList.add('error');
-        return false;
+      if (mode === "deposit") {
+        if (!amount || amount < 10) {
+          result.textContent = 'Мінімальна сума поповнення — 10 ₴!';
+          result.classList.add('error');
+          return false;
+        }
+        if (amount > 14999) {
+          result.textContent = 'Максимум за одну транзакцію — 14 999 ₴!';
+          result.classList.add('error');
+          return false;
+        }
+
+        await CasinoEngine.adjustBalance(amount, {
+          type: 'deposit',
+          game: 'Поповнення рахунку',
+          note: method
+        });
+        refreshUI();
+        result.textContent = `✅ Зараховано +${amount} ₴ через ${method}!`;
+      } else {
+        const target = document.getElementById("cardTarget").value.trim();
+        if (!target || target.length < 8) {
+          result.textContent = 'Вкажіть коректний номер картки або гаманця!';
+          result.classList.add('error');
+          return false;
+        }
+        if (!amount || amount < 100) {
+          result.textContent = 'Мінімальна сума виведення — 100 ₴!';
+          result.classList.add('error');
+          return false;
+        }
+        if (amount > CasinoEngine.getBalance()) {
+          result.textContent = 'Недостатньо коштів на балансі!';
+          result.classList.add('error');
+          return false;
+        }
+
+        await CasinoEngine.adjustBalance(-amount, {
+          type: 'withdraw',
+          game: 'Виведення коштів',
+          note: `${method} (${target.slice(0, 4)}•••${target.slice(-4)})`
+        });
+        refreshUI();
+        result.textContent = `✅ Заявку на виведення ${amount} ₴ виконано!`;
       }
-      if (amount > 14999) {
-        result.textContent = 'Максимум за раз — 14 999 грн!';
-        result.classList.add('error');
-        return false;
-      }
-
-      // Демо: оновити баланс в localStorage
-      let balance = +(localStorage.getItem('balance') || 0);
-      balance += amount;
-      localStorage.setItem('balance', balance);
-
-      result.textContent = 'Поповнення успішне! (Демо: гроші не списано)';
-      result.classList.remove('error');
-
-      // Почекати і перейти в лоббі
-      setTimeout(() => {
-        window.location.href = "lobbi.html";
-      }, 900);
-
       return false;
     }
   </script>

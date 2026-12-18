@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="casino-engine.js"></script>
   <style>
     .flex-result {
       display: flex;
@@ -31,7 +32,7 @@
     .result.draw { color: var(--text-secondary); }
     .result { text-align: center; }
     #result {
-      min-height: 120px;
+      min-height: 110px;
       margin-bottom: 14px;
     }
     .ui-toolbar {
@@ -40,6 +41,16 @@
       gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 14px;
+    }
+    .timer-pill {
+      display: inline-block;
+      font-size: 0.85rem;
+      color: var(--gold-light);
+      border: 1px solid var(--gold-border);
+      background: rgba(201, 162, 74, 0.08);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
   </style>
 </head>
@@ -52,22 +63,23 @@
   <h1>Камінь · Ножиці · Папір</h1>
 
   <div id="betBox">
-    <label for="betInput">Сума ставки:</label>
-    <input type="number" id="betInput" value="100" min="10" step="10" />
-    <button onclick="sendInit()">Почати гру</button>
+    <label for="betInput">Ставка на матч (₴):</label>
+    <input type="number" id="betInput" value="100" min="10" max="5000" step="10" />
+    <button onclick="sendInit()">Знайти суперника</button>
   </div>
 
   <div id="gameUI" style="display: none;">
     <div id="balance">Баланс: ...</div>
     <div id="stats"></div>
-    
+
     <div class="ui-toolbar">
       <button class="btn-outline" onclick="toggleLeaders()">🏆 Топ гравців</button>
-      <button class="btn-outline" onclick="window.location.href='lobbi.html'">← Назад до лобі</button>
+      <button class="btn-outline" onclick="cancelOrBack()">← До вибору ставки</button>
     </div>
 
-    <p id="status">Очікування суперника...</p>
+    <p id="status">Пошук суперника за столом...</p>
     <p id="names"></p>
+    <div id="turnTimer" class="timer-pill" style="display:none;">Час на хід: 15 с</div>
 
     <div id="game" style="display: none;">
       <button onclick="makeChoice('rock')">✊ Камінь</button>
@@ -81,51 +93,61 @@
   </div>
 
   <div id="leaderboardPanel" class="side-panel">
-    <h3>🏆 Лідери</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;border:none;padding:0;">🏆 Лідери залу</h3>
+      <button class="btn-ghost" onclick="toggleLeaders()" style="padding:4px 10px;">✕</button>
+    </div>
     <div id="leadersContent"></div>
   </div>
 
+  <audio id="winAudio" src="sounds/win.wav"></audio>
+  <audio id="loseAudio" src="sounds/lose.wav"></audio>
+
   <script>
-    const winSound = new Audio('sounds/win.wav');
-    const loseSound = new Audio('sounds/lose.wav');
     function playResultSound(result) {
-      try {
-        if (result === 'win') winSound.play();
-        if (result === 'lose') loseSound.play();
-      } catch {}
+      if (result === 'win') CasinoEngine.playSound('winAudio');
+      if (result === 'lose') CasinoEngine.playSound('loseAudio');
     }
 
     const moveSVGs = {
       rock: '✊',
       scissors: '✌️',
-      paper: '✋',
+      paper: '✋'
     };
-
     function getMoveSVG(move) {
       return moveSVGs[move] || '';
+    }
+    function label(choice) {
+      return { rock: "Камінь", scissors: "Ножиці", paper: "Папір", draw: "—" }[choice] || "";
     }
 
     let ws;
     let demoMode = false;
+    let roundInEscrow = false; // True while stake is deducted and choice hasn't completed
     let currentBet = 100;
     let currentOpponent = 'FoxBot';
+    let matchmakingTimer = null;
+    let countdownInterval = null;
     let token = localStorage.getItem("jwt") || "";
     let leadersVisible = false;
 
-    const botOpponents = ['FoxBot', 'LuckyKing', 'VegasPro', 'CryptoWolf', 'RoyalAce'];
+    const botProfiles = [
+      { name: 'RoyalAce', rating: 1640, balance: 15400 },
+      { name: 'VegasPro', rating: 1520, balance: 9850 },
+      { name: 'MonteCarlo', rating: 1485, balance: 7420 },
+      { name: 'LuckyKing', rating: 1410, balance: 6200 },
+      { name: 'CryptoWolf', rating: 1365, balance: 4150 },
+      { name: 'FoxBot', rating: 1290, balance: 3400 }
+    ];
 
-    function getLocalBalance() {
-      if (localStorage.getItem("balance") === null) {
-        localStorage.setItem("balance", "1000");
-      }
-      return parseInt(localStorage.getItem("balance") || "1000");
+    function updateBalanceText() {
+      document.getElementById("balance").textContent = "Баланс: " + CasinoEngine.getBalance() + " ₴";
     }
 
-    function setLocalBalance(val) {
-      const clean = Math.max(0, Math.floor(val));
-      localStorage.setItem("balance", String(clean));
-      document.getElementById("balance").textContent = "Баланс: " + clean;
-      return clean;
+    function clearTimers() {
+      if (matchmakingTimer) { clearTimeout(matchmakingTimer); matchmakingTimer = null; }
+      if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+      document.getElementById("turnTimer").style.display = "none";
     }
 
     function resolveOutcome(a, b) {
@@ -139,65 +161,143 @@
     }
 
     function sendInit() {
-      const bet = parseInt(document.getElementById("betInput").value);
-      if (!bet || bet < 10 || bet > 1000) return alert("Ставка має бути від 10 до 1000.");
+      const bet = parseInt(document.getElementById("betInput").value, 10);
+      if (!bet || bet < 10 || bet > 5000) {
+        alert("Ставка має бути від 10 до 5 000 ₴.");
+        return;
+      }
+      if (bet > CasinoEngine.getBalance()) {
+        alert("Недостатньо коштів на балансі. Поповніть рахунок у лобі!");
+        return;
+      }
       currentBet = bet;
       document.getElementById("betBox").style.display = "none";
       document.getElementById("gameUI").style.display = "block";
       connect(bet);
     }
 
+    async function cancelOrBack() {
+      clearTimers();
+      if (demoMode && roundInEscrow) {
+        // Refund escrowed stake if player leaves before making a move
+        roundInEscrow = false;
+        await CasinoEngine.adjustBalance(currentBet, {
+          type: 'refund',
+          game: 'Камінь-Ножиці-Папір',
+          note: 'Скасування раунду до ходу'
+        });
+      }
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.close();
+      }
+      document.getElementById("betBox").style.display = "flex";
+      document.getElementById("gameUI").style.display = "none";
+    }
+
+    function startCountdown() {
+      let left = 15;
+      const pill = document.getElementById("turnTimer");
+      pill.style.display = "inline-block";
+      pill.textContent = `Час на хід: ${left} с`;
+      countdownInterval = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+          pill.style.display = "none";
+          const autoMoves = ["rock", "scissors", "paper"];
+          makeChoice(autoMoves[Math.floor(Math.random() * 3)]);
+        } else {
+          pill.textContent = `Час на хід: ${left} с`;
+        }
+      }, 1000);
+    }
+
     function startDemoRound(bet) {
       demoMode = true;
-      const bal = getLocalBalance();
-      setLocalBalance(bal);
-      if (bal < bet) {
-        alert("Недостатньо коштів. Поповніть баланс у лобі!");
+      clearTimers();
+      updateBalanceText();
+
+      if (CasinoEngine.getBalance() < bet) {
+        alert("Недостатньо коштів на балансі!");
         document.getElementById("betBox").style.display = "flex";
         document.getElementById("gameUI").style.display = "none";
         return;
       }
+
       document.getElementById("game").style.display = "none";
       document.getElementById("result").className = "";
-      document.getElementById("result").innerHTML = "";
-      document.getElementById("status").textContent = "Пошук суперника...";
-      currentOpponent = botOpponents[Math.floor(Math.random() * botOpponents.length)];
-      const you = localStorage.getItem("name") || "Гравець";
+      document.getElementById("result").innerHTML = "Підбір гравця зі схожою ставкою...";
+      document.getElementById("status").textContent = "Пошук суперника у черзі...";
+      document.getElementById("names").textContent = "";
 
-      setTimeout(() => {
-        setLocalBalance(getLocalBalance() - bet);
-        document.getElementById("game").style.display = "block";
-        document.getElementById("status").textContent = "Гра почалась! Зробіть свій вибір:";
-        document.getElementById("names").textContent = `Ти: ${you} | Суперник: ${currentOpponent} (Ставка: ${bet})`;
-      }, 700);
+      const picked = botProfiles[Math.floor(Math.random() * botProfiles.length)];
+      currentOpponent = picked.name;
+      const you = CasinoEngine.getCurrentUser().nickname;
+
+      const waitMs = 650 + Math.floor(Math.random() * 750);
+      matchmakingTimer = setTimeout(async () => {
+        await CasinoEngine.adjustBalance(-bet, {
+          type: 'bet',
+          game: 'Камінь-Ножиці-Папір',
+          note: `P2P-дуель проти ${currentOpponent}`
+        });
+        roundInEscrow = true;
+        updateBalanceText();
+
+        document.getElementById("result").innerHTML = "Оберіть жест для цього раунду.";
+        document.getElementById("game").style.display = "flex";
+        document.getElementById("status").textContent = `Суперника знайдено! Банк столу: ${bet * 2} ₴ (комісія 5%)`;
+        document.getElementById("names").textContent = `${you}  ⚔️  ${currentOpponent} (Рейтинг ${picked.rating})`;
+        startCountdown();
+      }, waitMs);
     }
 
     function renderRoundResult(data) {
+      clearTimers();
       playResultSound(data.result);
       const resultBox = document.getElementById("result");
       resultBox.className = "result " + data.result;
+
+      const payoutInfo = data.payoutNote ? `<p style="color:var(--gold-light);font-weight:600;margin:6px 0;">${data.payoutNote}</p>` : '';
       resultBox.innerHTML = `
-  <div class="flex-result">
-    <div>
-      <div style="font-size:12px; color:#7cffb2;">Ти</div>
-      <span style="font-size:42px;">${getMoveSVG(data.yourChoice)}</span>
-    </div>
-    <div class="vs-label">VS</div>
-    <div>
-      <div style="font-size:12px; color:#7cffb2;">Суперник</div>
-      <span style="font-size:42px;">${getMoveSVG(data.opponentChoice)}</span>
-    </div>
-  </div>
-  <p style="font-size:1.5em; font-weight:700; color:#fff; text-shadow:0 1px 8px #222;">${data.result === "win" ? "Ти виграв!" : data.result === "lose" ? "Ти програв!" : "Нічия!"}</p>
-  <p style="color:#fff; text-shadow:0 1px 5px #222; font-size:1.1em;">Твій вибір: <b>${label(data.yourChoice)}</b></p>
-  <p style="color:#fff; text-shadow:0 1px 5px #222; font-size:1.1em;">Суперник: <b>${label(data.opponentChoice)}</b></p>
-  <button onclick="playAgain()" style="margin-top:8px;">🔄 Зіграти ще раз</button>
-`;
-      document.getElementById("balance").textContent = "Баланс: " + data.balance;
+        <div class="flex-result">
+          <div>
+            <div style="font-size:12px; color:var(--text-secondary);">Ви</div>
+            <span style="font-size:44px;">${getMoveSVG(data.yourChoice)}</span>
+          </div>
+          <div class="vs-label">VS</div>
+          <div>
+            <div style="font-size:12px; color:var(--text-secondary);">${data.opponent || currentOpponent}</div>
+            <span style="font-size:44px;">${getMoveSVG(data.opponentChoice)}</span>
+          </div>
+        </div>
+        <p style="font-size:1.35em; font-weight:700; margin:6px 0;">
+          ${data.result === "win" ? "Ви перемогли!" : data.result === "lose" ? "Суперник переміг" : "Бойова нічия — повернення ставок"}
+        </p>
+        ${payoutInfo}
+        <p style="color:var(--text-secondary); font-size:0.95em; margin:4px 0;">
+          Ваш хід: <b style="color:var(--text-primary)">${label(data.yourChoice)}</b> · Суперник: <b style="color:var(--text-primary)">${label(data.opponentChoice)}</b>
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+          <button onclick="rematchSameBet()">Реванш (${currentBet} ₴)</button>
+          <button class="btn-outline" onclick="playAgain()">Змінити ставку</button>
+        </div>
+      `;
+      updateBalanceText();
       document.getElementById("game").style.display = "none";
     }
 
+    function rematchSameBet() {
+      if (CasinoEngine.getBalance() < currentBet) {
+        playAgain();
+        return;
+      }
+      connect(currentBet);
+    }
+
     function playAgain() {
+      clearTimers();
       document.getElementById("betBox").style.display = "flex";
       document.getElementById("gameUI").style.display = "none";
     }
@@ -207,15 +307,15 @@
       const statsDiv = document.getElementById("stats");
 
       if (!history.length) {
-        historyDiv.innerHTML = "<p style='text-align:center;color:#aaa;'>Історія ігор поки порожня.</p>";
+        historyDiv.innerHTML = "<p style='text-align:center;color:var(--text-secondary);'>Історія раундів поки порожня.</p>";
         return;
       }
 
-      historyDiv.innerHTML = `<h3>Останні ігри</h3>` + history.map(h => `
+      historyDiv.innerHTML = `<h3>Останні поєдинки</h3>` + history.map(h => `
         <div class="record">
           <b>${h.player1}</b> (${label(h.choice1)}) vs <b>${h.player2}</b> (${label(h.choice2)})<br>
-          🏆 Переможець: ${h.result === "draw" ? "Нічия" : h.result}<br>
-          🕒 ${new Date(h.timestamp).toLocaleString()}
+          Переможець: <b>${h.result === "draw" ? "Нічия" : h.result}</b> ${h.bet ? `· Ставка ${h.bet} ₴` : ''}<br>
+          <span style="font-size:0.82rem;">${new Date(h.timestamp).toLocaleString()}</span>
         </div>`).join("");
 
       const yourGames = history.filter(h => h.player1 === yourName || h.player2 === yourName);
@@ -225,12 +325,11 @@
       const draws = yourGames.filter(h => !h.result || h.result === "draw").length;
       const winRate = total ? Math.round((wins / total) * 100) : 0;
 
-      statsDiv.innerHTML = `📊 Ігор: ${total} | Перемог: ${wins} | Поразок: ${losses} | Нічиїх: ${draws} | WinRate: ${winRate}%`;
+      statsDiv.innerHTML = `Ігор: ${total} · Перемог: ${wins} · Поразок: ${losses} · Нічиїх: ${draws} · WinRate: ${winRate}%`;
     }
 
     function connect(bet) {
-      const isStaticHost = location.hostname.endsWith("github.io") || location.protocol === "file:" || !token;
-      if (isStaticHost) {
+      if (CasinoEngine.isStaticEnv()) {
         startDemoRound(bet);
         return;
       }
@@ -248,36 +347,40 @@
         connected = true;
         demoMode = false;
         ws.send(JSON.stringify({ type: "init", token, bet }));
-        document.getElementById("status").textContent = "Підключення...";
+        document.getElementById("status").textContent = "Підключення до ігрового сервера...";
       };
 
       ws.onmessage = (event) => {
         const data = JSON.parse(event.data);
-
-        if (data.type === "balance") document.getElementById("balance").textContent = "Баланс: " + data.balance;
+        if (data.type === "balance") {
+          CasinoEngine.setBalance(data.balance);
+          updateBalanceText();
+        }
         if (data.type === "status") document.getElementById("status").textContent = data.msg;
 
         if (data.type === "start") {
-          document.getElementById("game").style.display = "block";
+          CasinoEngine.setBalance(data.balance);
+          updateBalanceText();
+          document.getElementById("game").style.display = "flex";
           document.getElementById("result").innerHTML = "";
           document.getElementById("status").textContent = data.msg;
-          document.getElementById("balance").textContent = "Баланс: " + data.balance;
-          document.getElementById("names").textContent = `Ти: ${data.you} | Суперник: ${data.opponent}`;
+          document.getElementById("names").textContent = `${data.you}  ⚔️  ${data.opponent}`;
+          startCountdown();
         }
 
         if (data.type === "result") {
+          CasinoEngine.setBalance(data.balance);
           renderRoundResult(data);
-          updateBalanceOnServer(data.balance);
         }
 
         if (data.type === "history") {
-          renderHistoryList(data.data, localStorage.getItem("name") || "Гравець");
+          renderHistoryList(data.data, CasinoEngine.getCurrentUser().nickname);
         }
 
         if (data.type === "leaders") {
           const content = document.getElementById("leadersContent");
           content.innerHTML = data.data.map(l => `
-            <div class="leader">${l.rank}. ${l.email} — 💰 ${l.balance}</div>
+            <div class="leader">${l.rank}. <b>${l.nickname || l.email}</b> — ${l.balance} ₴</div>
           `).join("");
         }
 
@@ -288,38 +391,57 @@
       };
 
       ws.onerror = () => {
-        if (!connected) {
-          startDemoRound(bet);
-        }
+        if (!connected) startDemoRound(bet);
       };
 
       ws.onclose = () => {
         if (!connected || demoMode) return;
-        document.getElementById("status").textContent = "❗ З’єднання втрачено. Перехід у демо-режим...";
+        document.getElementById("status").textContent = "З’єднання із сервером закрито.";
       };
     }
 
     function makeChoice(choice) {
+      clearTimers();
       if (demoMode) {
+        if (!roundInEscrow) return;
+        roundInEscrow = false;
         document.getElementById("game").style.display = "none";
         document.getElementById("result").className = "";
-        document.getElementById("result").textContent = "Суперник робить хід...";
-        const moves = ["rock", "scissors", "paper"];
-        const oppChoice = moves[Math.floor(Math.random() * moves.length)];
-        setTimeout(() => {
-          const outcome = resolveOutcome(choice, oppChoice);
-          const fee = Math.floor(currentBet * 0.1);
-          let bal = getLocalBalance();
-          if (outcome === "win") {
-            bal += 2 * currentBet - fee;
-            const prevComm = parseInt(localStorage.getItem("totalCommission") || "0");
-            localStorage.setItem("totalCommission", String(prevComm + fee));
-          } else if (outcome === "draw") {
-            bal += currentBet;
-          }
-          setLocalBalance(bal);
+        document.getElementById("result").textContent = `${currentOpponent} обирає жест...`;
 
-          const you = localStorage.getItem("name") || "Гравець";
+        const moves = ["rock", "scissors", "paper"];
+        const randBuf = new Uint32Array(1);
+        window.crypto.getRandomValues(randBuf);
+        const oppChoice = moves[randBuf[0] % 3];
+
+        setTimeout(async () => {
+          const outcome = resolveOutcome(choice, oppChoice);
+          // 5% P2P rake on winning pot (realistic P2P table fee)
+          const fee = Math.max(1, Math.floor(currentBet * 2 * 0.05));
+          let payoutNote = "";
+
+          if (outcome === "win") {
+            const winPayout = currentBet * 2 - fee;
+            CasinoEngine.addCommission(fee);
+            await CasinoEngine.adjustBalance(winPayout, {
+              type: 'win',
+              game: 'Камінь-Ножиці-Папір',
+              note: `Перемога над ${currentOpponent} (+${winPayout} ₴)`
+            });
+            payoutNote = `Виплата з банку: +${winPayout} ₴ (комісія столу ${fee} ₴)`;
+          } else if (outcome === "draw") {
+            await CasinoEngine.adjustBalance(currentBet, {
+              type: 'refund',
+              game: 'Камінь-Ножиці-Папір',
+              note: `Нічия з ${currentOpponent} (повернення ${currentBet} ₴)`
+            });
+            payoutNote = `Ставку ${currentBet} ₴ повернуто на баланс`;
+          } else {
+            CasinoEngine.addCommission(fee);
+            payoutNote = `Програш ставки: -${currentBet} ₴`;
+          }
+
+          const you = CasinoEngine.getCurrentUser().nickname;
           const winnerLabel = outcome === "win" ? you : outcome === "lose" ? currentOpponent : "draw";
           const hist = JSON.parse(localStorage.getItem("rpsHistory") || "[]");
           hist.unshift({
@@ -327,44 +449,43 @@
             player2: currentOpponent,
             choice1: choice,
             choice2: oppChoice,
+            bet: currentBet,
             result: winnerLabel,
             timestamp: Date.now()
           });
-          if (hist.length > 10) hist.length = 10;
+          if (hist.length > 15) hist.length = 15;
           localStorage.setItem("rpsHistory", JSON.stringify(hist));
 
-          document.getElementById("status").textContent = "Раунд завершено!";
+          document.getElementById("status").textContent = "Раунд завершено";
           renderRoundResult({
             result: outcome,
             yourChoice: choice,
             opponentChoice: oppChoice,
-            balance: bal
+            opponent: currentOpponent,
+            balance: CasinoEngine.getBalance(),
+            payoutNote
           });
-        }, 650);
+          renderHistoryList(hist, you);
+        }, 550);
         return;
       }
 
       if (ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: "choice", choice }));
         document.getElementById("game").style.display = "none";
-        document.getElementById("result").textContent = "Очікуємо результат...";
-      }
-    }
-
-    function topupBalance() {
-      if (demoMode) {
-        setLocalBalance(getLocalBalance() + 100);
-        return;
-      }
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: "topup" }));
+        document.getElementById("result").textContent = "Очікуємо хід суперника...";
       }
     }
 
     function requestHistory() {
-      if (demoMode) {
+      const historyDiv = document.getElementById("history");
+      if (historyDiv.innerHTML.trim()) {
+        historyDiv.innerHTML = "";
+        return;
+      }
+      if (demoMode || CasinoEngine.isStaticEnv()) {
         const hist = JSON.parse(localStorage.getItem("rpsHistory") || "[]");
-        renderHistoryList(hist, localStorage.getItem("name") || "Гравець");
+        renderHistoryList(hist, CasinoEngine.getCurrentUser().nickname);
         return;
       }
       if (ws && ws.readyState === WebSocket.OPEN) {
@@ -373,19 +494,27 @@
     }
 
     function requestLeaders() {
-      if (demoMode) {
-        const you = localStorage.getItem("name") || "Гравець";
-        const myBal = getLocalBalance();
-        const leaders = [
-          { email: "RoyalAce", balance: 15400 },
-          { email: "VegasPro", balance: 9850 },
-          { email: "LuckyKing", balance: 6200 },
-          { email: "FoxBot", balance: 3400 },
-          { email: you + " (Ви)", balance: myBal }
-        ].sort((a, b) => b.balance - a.balance);
+      if (demoMode || CasinoEngine.isStaticEnv()) {
+        const user = CasinoEngine.getCurrentUser();
+        const accounts = CasinoEngine.getAccounts().filter(a => !a.isGuest);
+        const merged = [
+          ...botProfiles.map(b => ({ name: b.name, balance: b.balance, isMe: false })),
+          ...accounts.map(a => ({
+            name: a.nickname + (a.email === user.email ? " (Ви)" : ""),
+            balance: a.balance,
+            isMe: a.email === user.email
+          }))
+        ];
+        if (user.isGuest) {
+          merged.push({ name: user.nickname + " (Ви)", balance: user.balance, isMe: true });
+        }
+        merged.sort((a, b) => b.balance - a.balance);
+
         const content = document.getElementById("leadersContent");
-        content.innerHTML = leaders.map((l, idx) => `
-          <div class="leader">${idx + 1}. ${l.email} — 💰 ${l.balance}</div>
+        content.innerHTML = merged.slice(0, 10).map((l, idx) => `
+          <div class="leader" style="${l.isMe ? 'border-color:var(--gold-light);' : ''}">
+            ${idx + 1}. <b>${l.name}</b> — ${l.balance} ₴
+          </div>
         `).join("");
         return;
       }
@@ -402,27 +531,6 @@
         requestLeaders();
       } else {
         panel.classList.remove("open");
-      }
-    }
-
-    function label(choice) {
-      return { rock: "Камінь", scissors: "Ножиці", paper: "Папір", draw: "—" }[choice] || "";
-    }
-
-    async function updateBalanceOnServer(newBalance) {
-      if (demoMode || !token) return;
-      try {
-        const res = await fetch("/auth/profile", {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({ balance: newBalance })
-        });
-        if (!res.ok) throw new Error("Помилка оновлення балансу на сервері");
-      } catch (err) {
-        console.error(err);
       }
     }
   </script>

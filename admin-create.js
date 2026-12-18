@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
 const User = require('./models/User');
 require('dotenv').config();
 
@@ -9,20 +8,20 @@ async function createAdmin() {
   await User.deleteMany({ role: 'admin' });
 
   const email = 'adminn.p2p-casino@gmail.com';
-  const nickname = 'admin111'; 
-  const rawPassword = 'Kata1234';
-  const password = await bcrypt.hash(rawPassword, 10);
+  const nickname = 'admin111';
+  const rawPassword = process.env.ADMIN_PASSWORD || 'Kata1234';
 
+  // Pass raw password so User pre('save') hook hashes it once (no double hashing!)
   const admin = new User({
     email,
     nickname,
-    password,
+    password: rawPassword,
     role: 'admin',
-    balance: 1000
+    balance: 10000
   });
 
   await admin.save();
-  console.log('Admin created');
+  console.log('Admin created:', email);
   process.exit();
 }
 createAdmin();

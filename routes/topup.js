@@ -1,15 +1,16 @@
 const express = require('express');
 const router = express.Router();
-const User = require('../models/User');
-router.post('/', async (req, res) => {
-  const { amount, userId } = req.body;
-  if (!amount || amount < 1) return res.status(400).json({ message: 'Невірна сума.' });
+const authMiddleware = require('../middleware/auth');
+
+router.post('/', authMiddleware, async (req, res) => {
+  const amount = Math.floor(Number(req.body.amount));
+  if (!Number.isFinite(amount) || amount < 10 || amount > 14999) {
+    return res.status(400).json({ message: 'Сума має бути від 10 до 14 999 ₴.' });
+  }
   try {
-    const user = await User.findById(userId);
-    if (!user) return res.status(404).json({ message: 'Не знайдено користувача.' });
-    user.balance += amount;
-    await user.save();
-    res.json({ message: 'Баланс поповнено!', balance: user.balance });
+    req.user.balance += amount;
+    await req.user.save();
+    res.json({ message: 'Баланс поповнено!', balance: req.user.balance });
   } catch (err) {
     res.status(500).json({ message: 'Серверна помилка.' });
   }

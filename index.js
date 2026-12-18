@@ -7,6 +7,7 @@ const authRoutes = require("./routes/auth");
 const adminRoutes = require("./routes/admin");
 const connectDB = require("./db");
 const setupWebSocket = require("./ws");
+const setupCoinFlip = require("./ws-coinflip");
 const topupRoutes = require("./routes/topup");
 const wayforpayRoutes = require("./api/wayforpay");
 const rouletteRoutes = require("./api/roulette");
@@ -33,6 +34,7 @@ app.get("/", (req, res) => {
 });
 
 setupWebSocket(server, JWT_SECRET);
+setupCoinFlip(server, JWT_SECRET);
 
 server.listen(PORT, () => {
   console.log(`✅ Сервер запущено на http://localhost:${PORT}`);

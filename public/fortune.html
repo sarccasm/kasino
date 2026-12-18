@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="casino-engine.js"></script>
   <style>
     body {
       margin: 0;
@@ -18,20 +19,26 @@
     }
     .fortune-main {
       width: 100%;
-      max-width: 720px;
-      padding: 24px 16px 56px;
+      max-width: 760px;
+      padding: 22px 16px 56px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
     .fortune-title {
-      font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+      font-size: clamp(1.7rem, 3.2vw, 2.25rem);
       color: var(--gold-light);
-      margin: 4px 0 6px;
+      margin: 4px 0 4px;
+      text-align: center;
+    }
+    .fortune-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin: 0 0 12px;
       text-align: center;
     }
     .balance {
-      margin: 0 0 22px;
+      margin: 0 0 18px;
       font-size: 1.05rem;
       color: var(--gold-light);
       font-weight: 600;
@@ -39,9 +46,9 @@
     }
     .wheel-box {
       position: relative;
-      margin: 8px auto 0;
-      width: min(380px, calc(100vw - 32px));
-      height: min(380px, calc(100vw - 32px));
+      margin: 6px auto 0;
+      width: min(390px, calc(100vw - 32px));
+      height: min(390px, calc(100vw - 32px));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -49,36 +56,47 @@
     #wheelSvg {
       width: 100%;
       height: 100%;
-      transition: transform 4s cubic-bezier(.14,.77,.37,1.21);
       filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.75));
+      will-change: transform;
     }
     .arrow {
       position: absolute;
       left: 50%;
-      top: -22px;
+      top: -18px;
       transform: translateX(-50%) rotate(180deg);
-      z-index: 2;
-      width: 44px;
-      height: 42px;
+      z-index: 3;
+      width: 38px;
+      height: 36px;
       pointer-events: none;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
     }
     .bet-btns {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 28px 0 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 680px;
+      margin: 24px 0 14px;
     }
     .bet-btn {
       border: 1px solid var(--gold-border);
       border-radius: var(--radius-sm);
-      padding: 9px 18px;
-      font-size: 0.95rem;
+      padding: 10px 10px;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--text-primary);
       cursor: pointer;
       background: #17141d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
       transition: all var(--transition-fast);
+    }
+    .bet-btn small {
+      font-size: 0.73rem;
+      font-weight: 500;
+      color: var(--text-secondary);
     }
     .bet-btn:hover {
       border-color: var(--gold-light);
@@ -89,35 +107,38 @@
       border-color: var(--gold-light);
       box-shadow: 0 4px 16px rgba(201, 162, 74, 0.25);
     }
+    .bet-btn.selected small {
+      color: rgba(19, 15, 7, 0.8);
+    }
     .controls-row {
       margin: 6px 0 14px;
       display: flex;
-      gap: 12px;
+      gap: 10px;
       justify-content: center;
       align-items: center;
       flex-wrap: wrap;
     }
     .bet-input {
-      width: 110px;
+      width: 120px;
       text-align: center;
       font-weight: 600;
     }
     .btn-spin {
-      padding: 11px 34px;
+      padding: 11px 32px;
       font-size: 1rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
     .result {
-      margin: 12px 0 0;
-      font-size: 1.1rem;
+      margin: 10px 0 0;
+      font-size: 1.06rem;
       font-weight: 600;
       text-align: center;
-      min-height: 32px;
+      min-height: 30px;
     }
     .history {
-      margin: 16px 0 0;
+      margin: 14px 0 0;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -128,13 +149,14 @@
       color: var(--text-primary);
       border: 1px solid var(--gold-border);
       border-radius: 6px;
-      font-size: 0.88rem;
-      padding: 6px 13px;
+      font-size: 0.85rem;
+      padding: 5px 12px;
       font-weight: 600;
     }
     .history-elem.jackpot {
       border-color: var(--gold-light);
       color: var(--gold-light);
+      background: rgba(201, 162, 74, 0.15);
     }
   </style>
 </head>
@@ -145,6 +167,7 @@
   </header>
   <main class="fortune-main">
     <h1 class="fortune-title">Колесо Фортуни</h1>
+    <p class="fortune-subtitle">54 сектори — справжні шанси європейського грошового колеса</p>
     <div class="balance" id="balance"></div>
     <div class="wheel-box">
       <svg id="wheelSvg" viewBox="0 0 390 390"></svg>
@@ -154,7 +177,9 @@
     </div>
     <div class="bet-btns" id="betBtns"></div>
     <div class="controls-row">
-      <input type="number" id="betSum" class="bet-input" value="10" min="10" max="1000">
+      <input type="number" id="betSum" class="bet-input" value="50" min="10" max="5000" step="10">
+      <button class="btn-outline" type="button" onclick="halfBet()">½</button>
+      <button class="btn-outline" type="button" onclick="doubleBet()">2×</button>
       <button class="btn-spin" id="spinBtn">Крутити</button>
     </div>
     <div class="result" id="result"></div>
@@ -164,121 +189,225 @@
   <audio id="winSound" src="sounds/win.wav"></audio>
   <audio id="loseSound" src="sounds/lose.wav"></audio>
   <script>
-    const sectors = [
-      {label:"1",color:"#17141d",coeff:2},
-      {label:"2",color:"#0f3d2e",coeff:3},
-      {label:"5",color:"#231c2b",coeff:6},
-      {label:"10",color:"#5a0f1e",coeff:11},
-      {label:"20",color:"#152822",coeff:21},
-      {label:"50",color:"#2d1720",coeff:51},
-      {label:"JACKPOT",color:"#8c6922",coeff:101}
+    // Authentic 54-segment Casino Money Wheel distribution (~96.3% RTP)
+    const TIERS = [
+      { id: "1",       label: "×2",      wheelText: "1",  color: "#1b1722", coeff: 2,  count: 26 },
+      { id: "2",       label: "×3",      wheelText: "2",  color: "#0f3d2e", coeff: 3,  count: 15 },
+      { id: "5",       label: "×6",      wheelText: "5",  color: "#2b2233", coeff: 6,  count: 7  },
+      { id: "10",      label: "×11",     wheelText: "10", color: "#5a0f1e", coeff: 11, count: 3  },
+      { id: "20",      label: "×21",     wheelText: "20", color: "#18332b", coeff: 21, count: 2  },
+      { id: "JACKPOT", label: "JACKPOT", wheelText: "★",  color: "#9e7b2f", coeff: 50, count: 1  }
     ];
-    let balance = parseInt(localStorage.getItem("balance") || "1000");
-    function updateBalance(){
-      document.getElementById("balance").innerHTML=`Баланс: <b>${balance}₴</b>`;
-      localStorage.setItem("balance", balance);
-    }
-    updateBalance();
 
-    // WHEEL RENDER
-    const svg=document.getElementById("wheelSvg"),cx=195,cy=195,r=178,n=sectors.length;
-    svg.innerHTML="";
-    for(let i=0;i<n;i++){
-      let a1=(i/n)*2*Math.PI-Math.PI/2,a2=((i+1)/n)*2*Math.PI-Math.PI/2;
-      let x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
-      let x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
-      let path=document.createElementNS("http://www.w3.org/2000/svg","path");
-      path.setAttribute("d",`M${cx},${cy} L${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2} Z`);
-      path.setAttribute("fill",sectors[i].color);
-      path.setAttribute("stroke","#c9a24a");
-      path.setAttribute("stroke-width","2");
+    // Build interleaved 54-pocket ring so similar tiers are evenly distributed around the wheel
+    const WHEEL_SEGMENTS = [
+      "JACKPOT","1","2","1","5","1","2","1","10","1","2","1","5","1","2","1","20","1",
+      "2","1","5","1","2","1","10","1","2","1","5","1","2","1","5","1","2","1",
+      "20","1","2","1","5","1","2","1","10","1","2","1","2","1","5","2","1","2"
+    ].map(id => TIERS.find(t => t.id === id));
+
+    const totalPockets = WHEEL_SEGMENTS.length; // 54
+
+    let balance = CasinoEngine.getBalance();
+    function renderBalance() {
+      balance = CasinoEngine.getBalance();
+      document.getElementById("balance").innerHTML = `Баланс: <b>${balance} ₴</b>`;
+    }
+    renderBalance();
+
+    function halfBet() {
+      const el = document.getElementById("betSum");
+      el.value = Math.max(10, Math.floor((parseInt(el.value) || 20) / 2));
+    }
+    function doubleBet() {
+      const el = document.getElementById("betSum");
+      el.value = Math.min(Math.max(10, balance), (parseInt(el.value) || 10) * 2);
+    }
+
+    // Render 54-pocket SVG wheel
+    const svg = document.getElementById("wheelSvg");
+    const cx = 195, cy = 195, r = 180;
+    svg.innerHTML = "";
+
+    for (let i = 0; i < totalPockets; i++) {
+      const seg = WHEEL_SEGMENTS[i];
+      const a1 = (i / totalPockets) * 2 * Math.PI - Math.PI / 2;
+      const a2 = ((i + 1) / totalPockets) * 2 * Math.PI - Math.PI / 2;
+      const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+      const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", `M${cx},${cy} L${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2} Z`);
+      path.setAttribute("fill", seg.color);
+      path.setAttribute("stroke", "#c9a24a");
+      path.setAttribute("stroke-width", "1.1");
       svg.appendChild(path);
 
-      let lampA=(a1+a2)/2;
-      let lx=cx+(r-14)*Math.cos(lampA),ly=cy+(r-14)*Math.sin(lampA);
-      let lamp=document.createElementNS("http://www.w3.org/2000/svg","circle");
-      lamp.setAttribute("cx",lx);lamp.setAttribute("cy",ly);lamp.setAttribute("r",4.5);
-      lamp.setAttribute("fill","#e0b86a");lamp.setAttribute("stroke","#121017");lamp.setAttribute("stroke-width","1.5");
-      svg.appendChild(lamp);
+      // Pin on rim
+      const pinX = cx + (r - 5) * Math.cos(a1);
+      const pinY = cy + (r - 5) * Math.sin(a1);
+      const pin = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      pin.setAttribute("cx", pinX);
+      pin.setAttribute("cy", pinY);
+      pin.setAttribute("r", 2);
+      pin.setAttribute("fill", "#e0b86a");
+      svg.appendChild(pin);
 
-      let ang=(a1+a2)/2,tx=cx+(r-65)*Math.cos(ang),ty=cy+(r-65)*Math.sin(ang)+8;
-      let text=document.createElementNS("http://www.w3.org/2000/svg","text");
-      text.setAttribute("x",tx);text.setAttribute("y",ty);
-      text.setAttribute("text-anchor","middle");
-      text.setAttribute("font-size",i===6?"18":"24");
-      text.setAttribute("font-weight","bold");
-      text.setAttribute("fill","#f3ecdc");
-      text.setAttribute("font-family","Playfair Display,serif");
-      text.textContent=sectors[i].label;
+      // Radial label
+      const midA = (a1 + a2) / 2;
+      const deg = (midA * 180) / Math.PI + 90;
+      const tx = cx + (r - 24) * Math.cos(midA);
+      const ty = cy + (r - 24) * Math.sin(midA);
+      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      text.setAttribute("x", tx);
+      text.setAttribute("y", ty);
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("dominant-baseline", "central");
+      text.setAttribute("transform", `rotate(${deg}, ${tx}, ${ty})`);
+      text.setAttribute("font-size", seg.id === "JACKPOT" ? "13" : "11");
+      text.setAttribute("font-weight", "700");
+      text.setAttribute("fill", seg.id === "JACKPOT" ? "#130f07" : "#f3ecdc");
+      text.setAttribute("font-family", "Manrope, sans-serif");
+      text.textContent = seg.wheelText;
       svg.appendChild(text);
     }
-    let center=document.createElementNS("http://www.w3.org/2000/svg","circle");
-    center.setAttribute("cx",cx);center.setAttribute("cy",cy);center.setAttribute("r",48);
-    center.setAttribute("fill","#121017");
-    center.setAttribute("stroke","#c9a24a");center.setAttribute("stroke-width","3");
+
+    const outerRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    outerRing.setAttribute("cx", cx);
+    outerRing.setAttribute("cy", cy);
+    outerRing.setAttribute("r", r);
+    outerRing.setAttribute("fill", "none");
+    outerRing.setAttribute("stroke", "#c9a24a");
+    outerRing.setAttribute("stroke-width", "3");
+    svg.appendChild(outerRing);
+
+    const center = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    center.setAttribute("cx", cx);
+    center.setAttribute("cy", cy);
+    center.setAttribute("r", 46);
+    center.setAttribute("fill", "#121017");
+    center.setAttribute("stroke", "#c9a24a");
+    center.setAttribute("stroke-width", "2.5");
     svg.appendChild(center);
 
-    const betBtns=document.getElementById("betBtns");
-    let userBetIndex=0;
-    sectors.forEach((s,i)=>{
-      let btn=document.createElement("button");
-      btn.className="bet-btn"+(i===0?" selected":"");
-      btn.style.background=s.color;
-      btn.textContent=s.label;
-      btn.onclick=()=>{userBetIndex=i;setSelected();};
+    const hubEmblem = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    hubEmblem.setAttribute("x", cx);
+    hubEmblem.setAttribute("y", cy + 1);
+    hubEmblem.setAttribute("text-anchor", "middle");
+    hubEmblem.setAttribute("dominant-baseline", "central");
+    hubEmblem.setAttribute("fill", "#e0b86a");
+    hubEmblem.setAttribute("font-size", "22");
+    hubEmblem.setAttribute("font-family", "Playfair Display, serif");
+    hubEmblem.textContent = "♦";
+    svg.appendChild(hubEmblem);
+
+    // Betting Tier Buttons
+    const betBtns = document.getElementById("betBtns");
+    let selectedTierId = TIERS[0].id;
+    TIERS.forEach(tier => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bet-btn" + (tier.id === selectedTierId ? " selected" : "");
+      btn.dataset.tier = tier.id;
+      btn.innerHTML = `<span>${tier.id === "JACKPOT" ? "★ ×50" : "Сектор " + tier.id + " (" + tier.label + ")"}</span><small>${tier.count} з ${totalPockets} секторів</small>`;
+      btn.onclick = () => {
+        if (spinning) return;
+        selectedTierId = tier.id;
+        setSelected();
+      };
       betBtns.appendChild(btn);
     });
-    function setSelected(){
-      betBtns.querySelectorAll(".bet-btn").forEach((b,i)=>b.classList.toggle("selected",i===userBetIndex));
-    }
-    setSelected();
 
-    // HISTORY
-    let history=[];
-    function updateHistory(index){
-      history.unshift(index);
-      if(history.length>8)history.length=8;
-      let h=document.getElementById("history");
-      h.innerHTML="";
-      history.forEach(i=>{
-        let el=document.createElement("div");
-        el.className="history-elem"+(i===6?" jackpot":"");
-        el.style.background=sectors[i].color;
-        el.textContent=sectors[i].label;
+    function setSelected() {
+      betBtns.querySelectorAll(".bet-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.tier === selectedTierId);
+      });
+    }
+
+    let history = [];
+    function updateHistory(seg) {
+      history.unshift(seg);
+      if (history.length > 10) history.length = 10;
+      const h = document.getElementById("history");
+      h.innerHTML = "";
+      history.forEach(s => {
+        const el = document.createElement("div");
+        el.className = "history-elem" + (s.id === "JACKPOT" ? " jackpot" : "");
+        el.textContent = s.id === "JACKPOT" ? "★ ×50" : `${s.id} (${s.label})`;
         h.appendChild(el);
       });
     }
 
-    function playAudio(id){
-      try{let a=document.getElementById(id);a.currentTime=0;a.play();}catch{}
-    }
+    let currentRotation = 0;
+    let spinning = false;
 
-    document.getElementById("spinBtn").onclick=function(){
-      let bet=parseInt(document.getElementById("betSum").value)||0;
-      if(bet<10||bet>balance){
-        document.getElementById("result").innerHTML="Введіть коректну ставку!";
+    document.getElementById("spinBtn").onclick = async function () {
+      if (spinning) return;
+      const bet = parseInt(document.getElementById("betSum").value, 10) || 0;
+      balance = CasinoEngine.getBalance();
+      if (bet < 10 || bet > 5000) {
+        document.getElementById("result").innerHTML = `<span style="color:var(--status-lose)">Ставка має бути від 10 до 5 000 ₴</span>`;
         return;
       }
-      document.getElementById("spinBtn").disabled=true;
-      document.getElementById("result").innerHTML="Крутимо...";
-      playAudio('spinSound');
-      let winIndex=Math.floor(Math.random()*n);
-      svg.style.transition="none";svg.style.transform="rotate(0deg)";
-      void svg.offsetWidth;
-      let targetAng=360-(winIndex+0.5)*(360/n);
-      let spins=6,finalAng=spins*360+targetAng;
-      setTimeout(()=>{svg.style.transition="transform 4s cubic-bezier(.14,.77,.37,1.21)";svg.style.transform=`rotate(${finalAng}deg)`;},13);
-      setTimeout(()=>{
-        let userWin=(winIndex===userBetIndex)?bet*sectors[winIndex].coeff:0;
-        balance=balance-bet+userWin;
-        updateBalance();
-        let msg=userWin?`Випало <b>${sectors[winIndex].label}</b>! Ви виграли <span style="color:#19ff8b">${userWin}₴</span>!`: `Випало <b>${sectors[winIndex].label}</b>. Ви програли.`;
-        if(userWin)playAudio('winSound'); else playAudio('loseSound');
-        document.getElementById("result").innerHTML=msg;
-        updateHistory(winIndex);
-        document.getElementById("spinBtn").disabled=false;
-      },4070);
-    }
+      if (bet > balance) {
+        document.getElementById("result").innerHTML = `<span style="color:var(--status-lose)">Недостатньо коштів на балансі!</span>`;
+        return;
+      }
+
+      spinning = true;
+      document.getElementById("spinBtn").disabled = true;
+
+      // Deduct stake immediately when spin begins
+      await CasinoEngine.adjustBalance(-bet, {
+        type: "bet",
+        game: "Колесо Фортуни",
+        note: `Ставка на сектор ${selectedTierId}`
+      });
+      renderBalance();
+
+      document.getElementById("result").innerHTML = "Колесо обертається...";
+      CasinoEngine.playSound("spinSound");
+
+      const winIndex = Math.floor(Math.random() * totalPockets);
+      const pocketAngle = 360 / totalPockets;
+      // Add slight realistic offset inside the pocket (never crossing boundary)
+      const jitter = (Math.random() - 0.5) * (pocketAngle * 0.55);
+      const targetMod = (360 - (winIndex + 0.5) * pocketAngle + jitter + 360) % 360;
+      const currentMod = ((currentRotation % 360) + 360) % 360;
+      let deltaAngle = targetMod - currentMod;
+      if (deltaAngle < 0) deltaAngle += 360;
+
+      currentRotation += 6 * 360 + deltaAngle;
+      svg.style.transition = "transform 4.2s cubic-bezier(0.12, 0.82, 0.22, 1)";
+      svg.style.transform = `rotate(${currentRotation}deg)`;
+
+      setTimeout(async () => {
+        const landed = WHEEL_SEGMENTS[winIndex];
+        const isWin = landed.id === selectedTierId;
+        const payout = isWin ? bet * landed.coeff : 0;
+
+        if (payout > 0) {
+          await CasinoEngine.adjustBalance(payout, {
+            type: "win",
+            game: "Колесо Фортуни",
+            note: `Виграш на секторі ${landed.id} (${landed.label})`
+          });
+          CasinoEngine.playSound("winSound");
+        } else {
+          CasinoEngine.playSound("loseSound");
+        }
+        renderBalance();
+
+        const landedTitle = landed.id === "JACKPOT" ? "JACKPOT ×50" : `Сектор ${landed.id} (${landed.label})`;
+        document.getElementById("result").innerHTML = isWin
+          ? `Випало <b>${landedTitle}</b> — виграш <span style="color:var(--status-win)">+${payout} ₴</span>!`
+          : `Випало <b>${landedTitle}</b>. Ставка ${bet} ₴ не зіграла.`;
+
+        updateHistory(landed);
+        spinning = false;
+        document.getElementById("spinBtn").disabled = false;
+      }, 4250);
+    };
   </script>
 </body>
 </html>

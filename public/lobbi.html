@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="style.css"/>
+  <script src="casino-engine.js"></script>
   <style>
     body {
       margin: 0;
@@ -69,8 +70,7 @@
       flex-shrink: 0;
     }
 
-    .user-panel,
-    .guest-panel {
+    .user-panel {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -163,14 +163,14 @@
     }
 
     .top-auth-buttons {
-      display: flex;
-      gap: 10px;
+      display: inline-flex;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .auth-btn {
-      padding: 8px 18px;
-      font-size: 0.92rem;
+      padding: 8px 15px;
+      font-size: 0.9rem;
       font-weight: 600;
       border-radius: var(--radius-sm);
       cursor: pointer;
@@ -199,18 +199,64 @@
       box-shadow: 0 6px 18px rgba(201, 162, 74, 0.25);
     }
 
+    /* Live club ticker */
+    .live-strip {
+      width: 100%;
+      background: rgba(18, 16, 23, 0.85);
+      border-bottom: 1px solid rgba(201, 162, 74, 0.15);
+      padding: 8px clamp(16px, 4vw, 48px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      position: relative;
+      z-index: 5;
+    }
+
+    .online-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-win);
+      box-shadow: 0 0 8px var(--status-win);
+    }
+
+    .live-feed-item {
+      color: var(--text-secondary);
+      transition: opacity 200ms ease;
+    }
+
+    .live-feed-item b {
+      color: var(--text-primary);
+    }
+
+    .live-feed-item .win-amt {
+      color: var(--status-win);
+      font-weight: 700;
+    }
+
     main {
       width: 100%;
       max-width: 1200px;
       margin: 0 auto;
-      padding: clamp(28px, 5vw, 56px) clamp(16px, 4vw, 36px) 72px;
+      padding: clamp(24px, 4.5vw, 48px) clamp(16px, 4vw, 36px) 72px;
       position: relative;
       z-index: 2;
     }
 
     .lobby-hero {
       text-align: center;
-      margin-bottom: clamp(28px, 4vw, 44px);
+      margin-bottom: clamp(26px, 4vw, 40px);
     }
 
     .lobby-eyebrow {
@@ -220,12 +266,12 @@
       text-transform: uppercase;
       letter-spacing: 0.22em;
       color: var(--gold-main);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .lobby-hero h1 {
       font-family: var(--font-display);
-      font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+      font-size: clamp(1.85rem, 3.8vw, 2.7rem);
       color: var(--text-primary);
       margin: 0 0 10px;
       letter-spacing: 0.03em;
@@ -233,8 +279,8 @@
 
     .lobby-hero p {
       color: var(--text-secondary);
-      font-size: 0.98rem;
-      max-width: 540px;
+      font-size: 0.96rem;
+      max-width: 560px;
       margin: 0 auto;
     }
 
@@ -249,7 +295,7 @@
       background: linear-gradient(165deg, #15121a 0%, #0b0b0f 100%);
       border: 1px solid rgba(201, 162, 74, 0.28);
       border-radius: var(--radius-lg);
-      padding: 28px 24px 24px;
+      padding: 26px 24px 24px;
       min-height: 248px;
       width: 100%;
       display: flex;
@@ -288,17 +334,30 @@
         inset 0 0 28px rgba(201, 162, 74, 0.11);
     }
 
+    .card-top-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      z-index: 1;
+    }
+
     .card-badge {
       font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.15em;
       color: var(--gold-main);
       border: 1px solid rgba(201, 162, 74, 0.24);
       background: rgba(201, 162, 74, 0.06);
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 16px;
-      z-index: 1;
+    }
+
+    .card-rtp {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     .game-card h2,
@@ -314,7 +373,7 @@
 
     .game-card p {
       color: var(--text-secondary);
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       font-weight: 400;
       line-height: 1.55;
       margin: 0 0 22px;
@@ -350,6 +409,61 @@
       transform: translateY(-1px);
     }
 
+    /* Recent activity table */
+    .activity-section {
+      margin-top: 44px;
+      background: linear-gradient(165deg, var(--bg-card-start) 0%, var(--bg-card-end) 100%);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .activity-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .activity-header h2 {
+      font-size: 1.25rem;
+      color: var(--gold-light);
+      margin: 0;
+    }
+
+    .activity-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .activity-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .activity-table th,
+    .activity-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(201, 162, 74, 0.14);
+    }
+
+    .activity-table th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .activity-table tr:last-child td {
+      border-bottom: none;
+    }
+
     @media (max-width: 720px) {
       .header {
         flex-direction: column;
@@ -361,14 +475,22 @@
         justify-content: center;
       }
 
-      .user-panel,
-      .guest-panel {
+      .user-panel {
         justify-content: center;
+      }
+
+      .live-strip {
+        justify-content: center;
+        text-align: center;
       }
 
       .game-card {
         padding: 22px 18px 20px;
         min-height: 220px;
+      }
+
+      .activity-section {
+        padding: 18px 14px;
       }
     }
   </style>
@@ -380,136 +502,224 @@
       <span class="logo-emblem">♦</span>
       P2P Казино
     </span>
-    <div id="panelAuth" class="guest-panel">
-      <div class="top-auth-buttons">
-        <button class="auth-btn login" onclick="window.location.href='auth.html'">Вхід</button>
-        <button class="auth-btn register" onclick="window.location.href='register.html#register'">Реєстрація</button>
-      </div>
-    </div>
-    <div id="panelUser" class="user-panel" style="display:none;">
-      <span class="balance" id="balanceDisplay">Баланс: ... <img src="img/coin.png" width="18" style="margin-left:0.25em;vertical-align:-3px;"/></span>
+    <div id="panelUser" class="user-panel">
+      <span class="balance" id="balanceDisplay">Баланс: ... <img src="img/coin.png" width="18" style="margin-left:0.25em;vertical-align:-3px;" alt=""/></span>
       <button class="user-btn topup-outline" onclick="window.location.href='topup.html'">
-        Поповнити
+        Каса / Поповнити
+      </button>
+      <button class="user-btn" id="adminBtn" style="display:none;" onclick="window.location.href='admin.html'">
+        Адмін-зал
       </button>
       <button class="user-btn" onclick="goToProfile()">
         <img src="https://cdn-icons-png.flaticon.com/512/1946/1946429.png" width="15" alt=""/>
         <span id="nickname">Профіль</span>
       </button>
-      <button class="logout-btn" onclick="logout()">
+      <div id="panelAuth" class="top-auth-buttons" style="display:none;">
+        <button class="auth-btn login" onclick="window.location.href='auth.html'">Вхід</button>
+        <button class="auth-btn register" onclick="window.location.href='register.html'">Реєстрація</button>
+      </div>
+      <button class="logout-btn" id="logoutBtn" style="display:none;" onclick="logout()">
         <img src="https://cdn-icons-png.flaticon.com/512/1828/1828479.png" width="15" alt=""/> Вийти
       </button>
     </div>
   </div>
+
+  <div class="live-strip">
+    <div class="online-indicator">
+      <span class="online-dot"></span>
+      <span>За столами зараз: <b id="onlineCount" style="color:var(--text-primary);">42</b> гравців</span>
+    </div>
+    <div class="live-feed-item" id="liveWinTicker">
+      Останній виграш: <b>RoyalAce</b> виграв <span class="win-amt">+1 800 ₴</span> у Європейській Рулетці
+    </div>
+  </div>
+
   <main>
     <section class="lobby-hero">
       <span class="lobby-eyebrow">Private Gaming Club</span>
       <h1>Ігрова зала</h1>
-      <p>Оберіть стіл або P2P-дуель. Класичні правила, миттєві розрахунки та чесна гра.</p>
+      <p>Оберіть стіл або P2P-дуель. Класичні правила казино, єдиний гаманець та чесна математика.</p>
     </section>
+
     <div class="games-row">
       <div class="game-card">
-        <div>
-          <span class="card-badge">P2P Дуель</span>
+        <div style="width:100%;">
+          <div class="card-top-meta">
+            <span class="card-badge">P2P Дуель</span>
+            <span class="card-rtp">Комісія 5%</span>
+          </div>
           <h2>✊ Камінь-Ножиці-Папір</h2>
-          <p>Швидкі поєдинки проти суперників у реальному часі з історією та рейтингом.</p>
+          <p>Швидкі поєдинки проти суперників із таймером на хід, реваншем та таблицею лідерів.</p>
         </div>
         <button onclick="goGame('game.html')">Грати</button>
       </div>
       <div class="game-card">
-        <div>
-          <span class="card-badge">3D Стіл</span>
+        <div style="width:100%;">
+          <div class="card-top-meta">
+            <span class="card-badge">3D Стіл</span>
+            <span class="card-rtp">До ×5.8</span>
+          </div>
           <h3>🎲 Дуель у кубиках</h3>
-          <p>Кидайте пару кубиків на 3D-столі та вигравайте подвійну ставку від 7 очок.</p>
+          <p>Фізичний кидок двох кубиків на 3D-сукні: ставки на «Менше 7», «Рівно 7» та «Більше 7».</p>
         </div>
         <button onclick="goGame('dice.html')">Грати</button>
       </div>
       <div class="game-card">
-        <div>
-          <span class="card-badge">Швидкий раунд</span>
+        <div style="width:100%;">
+          <div class="card-top-meta">
+            <span class="card-badge">Швидкий раунд</span>
+            <span class="card-rtp">RTP 98%</span>
+          </div>
           <h3>◈ Підкидання монети</h3>
-          <p>Класична ставка 50/50 на орла чи решку з миттєвим подвоєнням банку.</p>
+          <p>Класична ставка 50/50 на орла чи решку з серією перемог та виплатою ×1.96.</p>
         </div>
         <button onclick="goGame('coin.html')">Грати</button>
       </div>
       <div class="game-card">
-        <div>
-          <span class="card-badge">Класика залу</span>
+        <div style="width:100%;">
+          <div class="card-top-meta">
+            <span class="card-badge">Класика залу</span>
+            <span class="card-rtp">RTP 97.3%</span>
+          </div>
           <h3>🎡 Європейська Рулетка</h3>
-          <p>Стіл на 37 секторів зі ставками на числа, кольори, парність і діапазони.</p>
+          <p>Стіл на 37 секторів із підтримкою мульти-ставок фішками на числа, дюжини й кольори.</p>
         </div>
         <button onclick="goGame('roulette.html')">Грати</button>
       </div>
       <div class="game-card">
-        <div>
-          <span class="card-badge">Картковий стіл</span>
+        <div style="width:100%;">
+          <div class="card-top-meta">
+            <span class="card-badge">6 Колод</span>
+            <span class="card-rtp">BJ 3:2</span>
+          </div>
           <h3>🃏 Blackjack 21</h3>
-          <p>Зберіть комбінацію ближче до 21, ніж у дилера, не допустивши перебору.</p>
+          <p>Класичний стіл із виплатою 3:2 за Blackjack, подвоєнням ставки (Double) та грою дилера до 17.</p>
         </div>
         <button onclick="goGame('blackjack.html')">Грати</button>
       </div>
       <div class="game-card">
-        <div>
-          <span class="card-badge">Множники до ×101</span>
+        <div style="width:100%;">
+          <div class="card-top-meta">
+            <span class="card-badge">54 Сектори</span>
+            <span class="card-rtp">До ×50</span>
+          </div>
           <h3>✧ Колесо Фортуни</h3>
-          <p>Оберіть сектор множника, обертайте колесо та зірвіть головний джекпот.</p>
+          <p>Справжнє грошове колесо на 54 сектори зі збалансованими шансами та джекпотом ×50.</p>
         </div>
         <button onclick="goGame('fortune.html')">Грати</button>
       </div>
     </div>
+
+    <section class="activity-section">
+      <div class="activity-header">
+        <h2>Журнал ставок та виграшів залу</h2>
+        <span style="font-size:0.82rem;color:var(--text-secondary);">Live-оновлення в реальному часі</span>
+      </div>
+      <div class="activity-table-wrap">
+        <table class="activity-table">
+          <thead>
+            <tr>
+              <th>Гравець</th>
+              <th>Стіл</th>
+              <th>Операція</th>
+              <th style="text-align:right;">Сума</th>
+            </tr>
+          </thead>
+          <tbody id="liveTableBody"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
+
   <script>
-    const DEMO = true;
-    if (localStorage.getItem("balance") === null) {
-      localStorage.setItem("balance", "1000");
-    }
-    let token = localStorage.getItem("jwt");
-    let nickname = localStorage.getItem("name") || "";
+    function renderHeaderState() {
+      const user = CasinoEngine.getCurrentUser();
+      const authed = CasinoEngine.isAuthenticated();
+      const bal = CasinoEngine.getBalance();
 
-    if (token || DEMO) showUserPanel();
-    else showAuthPanel();
+      document.getElementById("balanceDisplay").innerHTML =
+        `Баланс: ${bal} ₴ <img src="img/coin.png" width="18" style="margin-left:0.25em;vertical-align:-3px;" alt=""/>`;
+      document.getElementById("nickname").textContent = authed ? user.nickname : `${user.nickname} (Демо)`;
+      document.getElementById("panelAuth").style.display = authed ? "none" : "inline-flex";
+      document.getElementById("logoutBtn").style.display = authed ? "inline-flex" : "none";
+      document.getElementById("adminBtn").style.display = user.role === "admin" ? "inline-flex" : "none";
+    }
 
-    function showUserPanel() {
-      document.getElementById('panelAuth').style.display = 'none';
-      document.getElementById('panelUser').style.display = 'flex';
-      if (nickname) document.getElementById("nickname").textContent = nickname;
-      fetchBalance();
-    }
-    function showAuthPanel() {
-      document.getElementById('panelUser').style.display = 'none';
-      document.getElementById('panelAuth').style.display = 'flex';
-    }
-    async function fetchBalance() {
-      if (DEMO) {
-        const balance = localStorage.getItem('balance') ?? 1000;
-        document.getElementById("balanceDisplay").innerHTML = `Баланс: ${balance} <img src="img/coin.png" width="18" style="margin-left:0.25em;vertical-align:-3px;"/>`;
-        return;
-      }
-      if (!token) return;
-      try {
-        const res = await fetch("/auth/profile", { headers: { Authorization: `Bearer ${token}` } });
-        if (!res.ok) throw new Error("auth err");
-        const data = await res.json();
-        document.getElementById("balanceDisplay").innerHTML = `Баланс: ${data.balance} <img src="img/coin.png" width="18" style="margin-left:0.25em;vertical-align:-3px;"/>`;
-      } catch {
-        document.getElementById("balanceDisplay").textContent = "Баланс: ...";
-      }
-    }
     function logout() {
-      localStorage.removeItem("jwt");
-      localStorage.removeItem("name");
-      token = "";
-      nickname = "";
-      showAuthPanel();
+      CasinoEngine.logoutAccount();
+      renderHeaderState();
+      renderActivityTable();
     }
-    function goToProfile() { window.location.href = "profile.html"; }
+
+    function goToProfile() {
+      window.location.href = "profile.html";
+    }
+
     function goGame(page) {
-      const token = localStorage.getItem("jwt");
-      if (!token && !DEMO) {
-        window.location.href = "auth.html";
-      } else {
-        window.location.href = page;
-      }
+      window.location.href = page;
     }
+
+    // Live club feed + player's own real transactions merged together
+    const liveFeedBuffer = [];
+    for (let i = 0; i < 4; i++) {
+      liveFeedBuffer.push(CasinoEngine.generateLiveFeedItem());
+    }
+
+    function renderActivityTable() {
+      const tbody = document.getElementById("liveTableBody");
+      const myTx = CasinoEngine.getTransactions().slice(0, 4).map(tx => ({
+        player: tx.user + " (Ви)",
+        game: tx.game,
+        note: tx.note || (tx.delta >= 0 ? "Виплата" : "Ставка"),
+        delta: tx.delta,
+        isMe: true
+      }));
+
+      const clubTx = liveFeedBuffer.slice(0, 5).map(item => ({
+        player: item.player,
+        game: item.game,
+        note: `Коефіцієнт ×${item.mult}`,
+        delta: item.payout,
+        isMe: false
+      }));
+
+      const rows = [...myTx, ...clubTx].slice(0, 6);
+      tbody.innerHTML = rows.map(r => `
+        <tr style="${r.isMe ? 'background:rgba(201,162,74,0.06);' : ''}">
+          <td><b style="color:${r.isMe ? 'var(--gold-light)' : 'var(--text-primary)'}">${r.player}</b></td>
+          <td>${r.game}</td>
+          <td style="color:var(--text-secondary)">${r.note}</td>
+          <td style="text-align:right;font-weight:700;color:${r.delta >= 0 ? 'var(--status-win)' : 'var(--text-secondary)'}">
+            ${r.delta >= 0 ? '+' + r.delta : r.delta} ₴
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    renderHeaderState();
+    renderActivityTable();
+
+    // Gently update online players & live club wins every 4.5s
+    setInterval(() => {
+      const item = CasinoEngine.generateLiveFeedItem();
+      liveFeedBuffer.unshift(item);
+      if (liveFeedBuffer.length > 6) liveFeedBuffer.pop();
+
+      const ticker = document.getElementById("liveWinTicker");
+      ticker.innerHTML = `Останній виграш: <b>${item.player}</b> отримав <span class="win-amt">+${item.payout} ₴</span> (${item.game})`;
+
+      const countEl = document.getElementById("onlineCount");
+      const curCount = parseInt(countEl.textContent, 10) || 42;
+      const nextCount = Math.max(24, Math.min(89, curCount + (Math.floor(Math.random() * 5) - 2)));
+      countEl.textContent = nextCount;
+
+      renderActivityTable();
+    }, 4500);
+
+    window.addEventListener("pageshow", () => {
+      renderHeaderState();
+      renderActivityTable();
+    });
   </script>
 </body>
 </html>

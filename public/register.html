@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="casino-engine.js"></script>
   <style>
     body {
       margin: 0;
@@ -174,6 +175,9 @@
     <div class="right">
       <form class="reg-form" id="regForm" autocomplete="off" onsubmit="register(event)">
         <h2>Реєстрація</h2>
+        <label>Ігровий нікнейм</label>
+        <input type="text" id="nickname" placeholder="Мінімум 3 символи (напр. RoyalPlayer)" minlength="3" maxlength="20" required>
+
         <label>Номер мобільного телефону</label>
         <input type="text" id="phone" placeholder="+380 (__) ___-__-__" maxlength="19" autocomplete="tel" required>
         <div class="error-msg" id="errPhone"></div>
@@ -278,19 +282,46 @@
       }
       if (!valid) return;
 
-      const nickname = email.value.split("@")[0] || "Гравець";
-      const savedUsers = JSON.parse(localStorage.getItem("demoUsers") || "[]");
-      savedUsers.push({ email: email.value.trim(), nickname, phone: phone.value });
-      localStorage.setItem("demoUsers", JSON.stringify(savedUsers));
-      localStorage.setItem("name", nickname);
-      localStorage.setItem("email", email.value.trim());
-      if (localStorage.getItem("balance") === null) {
-        localStorage.setItem("balance", "1000");
-      }
+      const nickname = document.getElementById("nickname").value.trim();
+      try {
+        if (!location.hostname.endsWith("github.io") && location.protocol !== "file:") {
+          const res = await fetch("/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: email.value.trim(), password: password.value, nickname })
+          });
+          if (res.ok) {
+            CasinoEngine.registerAccount({
+              email: email.value.trim(),
+              password: password.value,
+              phone: phone.value,
+              nickname,
+              promo
+            });
+            document.getElementById("msg").style.color = "var(--status-win)";
+            document.getElementById("msg").textContent = "✅ Акаунт створено! Перехід до лобі...";
+            setTimeout(() => window.location.href = "lobbi.html", 900);
+            return;
+          } else if (res.status !== 404 && res.status !== 405) {
+            throw new Error(await res.text());
+          }
+        }
 
-      document.getElementById("msg").style.color = "#67f37e";
-      document.getElementById("msg").textContent = "✅ Успішна реєстрація!";
-      setTimeout(() => window.location.href = "auth.html", 1100);
+        const acc = CasinoEngine.registerAccount({
+          email: email.value.trim(),
+          password: password.value,
+          phone: phone.value,
+          nickname,
+          promo
+        });
+        document.getElementById("msg").style.color = "var(--status-win)";
+        document.getElementById("msg").textContent =
+          `✅ Акаунт ${acc.nickname} створено (баланс ${acc.balance} ₴)!`;
+        setTimeout(() => window.location.href = acc.role === "admin" ? "admin.html" : "lobbi.html", 950);
+      } catch (err) {
+        document.getElementById("msg").style.color = "var(--status-lose)";
+        document.getElementById("msg").textContent = "❌ " + err.message;
+      }
     }
   </script>
 </body>

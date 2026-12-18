@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="casino-engine.js"></script>
   <style>
     body {
       margin: 0;
@@ -21,29 +22,36 @@
       align-items: center;
       justify-content: center;
       flex: 1;
-      padding: 24px 16px 56px;
+      padding: 22px 16px 56px;
       width: 100%;
     }
     .page-title {
       font-size: clamp(1.65rem, 3.2vw, 2.2rem);
       color: var(--gold-light);
-      margin: 0 0 8px;
+      margin: 0 0 4px;
       text-align: center;
     }
+    .rules-line {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin: 0 0 14px;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
     .balance {
-      margin: 4px 0 20px;
+      margin: 0 0 18px;
       font-size: 1.05rem;
       color: var(--gold-light);
       font-weight: 600;
     }
     .table {
-      background: radial-gradient(ellipse at 50% 25%, rgba(15, 61, 46, 0.55) 0%, #131118 75%, #0b0b0f 100%);
+      background: radial-gradient(ellipse at 50% 25%, rgba(15, 61, 46, 0.58) 0%, #131118 76%, #0b0b0f 100%);
       border-radius: var(--radius-lg);
-      padding: 32px 28px 34px;
+      padding: 30px 26px 32px;
       box-shadow: var(--shadow-card);
       border: 1px solid var(--gold-border);
       width: 100%;
-      max-width: 580px;
+      max-width: 600px;
       text-align: center;
     }
     .cards {
@@ -51,12 +59,12 @@
       gap: 12px;
       justify-content: center;
       flex-wrap: wrap;
-      margin: 14px 0;
-      min-height: 86px;
+      margin: 12px 0;
+      min-height: 88px;
     }
     .card {
-      width: 60px;
-      height: 86px;
+      width: 62px;
+      height: 88px;
       background: linear-gradient(160deg, #faf6ec 0%, #ebe2cf 100%);
       border-radius: 8px;
       border: 1px solid rgba(201, 162, 74, 0.45);
@@ -70,6 +78,11 @@
       font-weight: 700;
       color: #16151a;
       position: relative;
+      animation: dealCard 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes dealCard {
+      from { opacity: 0; transform: translateY(-14px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .card.red { color: #8c1d2e; }
     .card.back {
@@ -85,7 +98,7 @@
     }
     .dealer-label, .player-label {
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       text-transform: uppercase;
       letter-spacing: 0.16em;
       margin-bottom: 4px;
@@ -99,12 +112,12 @@
       gap: 10px;
     }
     .chip {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 1.5px dashed rgba(224, 184, 106, 0.65);
       background: #5a0f1e;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--text-primary);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
@@ -112,6 +125,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      user-select: none;
       transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
     }
     .chip:hover { transform: translateY(-2px); }
@@ -134,21 +148,21 @@
       flex-wrap: wrap;
     }
     .bet-label {
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       color: var(--text-secondary);
     }
     .bet-amount {
-      width: 88px;
+      width: 96px;
       text-align: center;
       font-weight: 600;
     }
     .btn {
-      padding: 11px 22px;
-      font-size: 0.95rem;
+      padding: 10px 20px;
+      font-size: 0.94rem;
       font-weight: 700;
     }
     .result {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       margin-top: 16px;
       text-align: center;
       font-weight: 600;
@@ -161,6 +175,7 @@
       font-size: 0.92rem;
       color: var(--gold-light);
       margin-top: 4px;
+      min-height: 1.3em;
     }
     @media (max-width: 600px) {
       .table { padding: 22px 14px 24px; }
@@ -174,35 +189,41 @@
   </header>
   <div class="container">
     <h1 class="page-title">Blackjack 21</h1>
+    <p class="rules-line">BLACKJACK ОПЛАЧУЄТЬСЯ 3 ДО 2 · ДИЛЕР ЗУПИНЯЄТЬСЯ НА 17 · 6 КОЛОД</p>
     <div class="balance" id="balance"></div>
     <div class="table">
       <div class="dealer-label">Дилер</div>
       <div class="cards" id="dealerCards"></div>
       <div class="score" id="dealerScore"></div>
-      <hr style="margin:18px 0 14px;border:none;border-top:1px solid rgba(201,162,74,0.2);">
+      <hr style="margin:16px 0 14px;border:none;border-top:1px solid rgba(201,162,74,0.2);">
       <div class="player-label">Гравець</div>
       <div class="cards" id="playerCards"></div>
       <div class="score" id="playerScore"></div>
       <div class="chip-row" id="chipRow"></div>
       <div class="bet-row">
-        <span class="bet-label">Ставка:</span>
-        <input class="bet-amount" id="betAmount" type="number" min="10" value="10">
+        <span class="bet-label" id="betLabel">Ставка:</span>
+        <input class="bet-amount" id="betAmount" type="number" min="10" max="5000" step="10" value="50">
+        <button class="btn btn-ghost" id="clearBetBtn" type="button" style="padding:10px 12px;">Скинути</button>
         <button class="btn" id="dealBtn">Роздати</button>
         <button class="btn" id="hitBtn" style="display:none">Взяти карту</button>
+        <button class="btn btn-outline" id="doubleBtn" style="display:none">Подвоїти ×2</button>
         <button class="btn btn-outline" id="standBtn" style="display:none">Зупинитись</button>
       </div>
       <div class="result" id="result"></div>
     </div>
   </div>
+  <audio id="winSound" src="sounds/win.wav"></audio>
+  <audio id="loseSound" src="sounds/lose.wav"></audio>
   <script>
     const chips = [10, 50, 100, 500, 1000];
-    let currentChip = chips[0];
-    let balance = parseInt(localStorage.getItem('balance') || "1000");
-    function updateBalance() {
-      document.getElementById('balance').innerHTML = `Баланс: <b>${balance}₴</b>`;
-      localStorage.setItem('balance', balance);
+    let currentChip = chips[1];
+    let balance = CasinoEngine.getBalance();
+
+    function renderBalance() {
+      balance = CasinoEngine.getBalance();
+      document.getElementById('balance').innerHTML = `Баланс: <b>${balance} ₴</b>`;
     }
-    updateBalance();
+    renderBalance();
 
     const chipRow = document.getElementById('chipRow');
     chips.forEach(d => {
@@ -211,133 +232,285 @@
       if (d === 50) chip.classList.add('blue');
       if (d === 1000) chip.classList.add('black');
       if (d === 100) chip.classList.add('green');
-      chip.textContent = d;
+      chip.textContent = '+' + d;
+      chip.title = `Додати ${d} ₴ до ставки`;
       chip.onclick = () => {
+        if (gameActive) return;
         currentChip = d;
         updateChips();
-        document.getElementById('betAmount').value = d;
+        const inp = document.getElementById('betAmount');
+        const cur = parseInt(inp.value, 10) || 0;
+        const maxAllowed = Math.max(10, Math.min(5000, CasinoEngine.getBalance()));
+        inp.value = Math.min(maxAllowed, cur + d);
       };
       chipRow.appendChild(chip);
     });
+
+    document.getElementById('clearBetBtn').onclick = () => {
+      if (gameActive) return;
+      document.getElementById('betAmount').value = 10;
+    };
+
     function updateChips() {
       chipRow.querySelectorAll('.chip').forEach((chip, i) => {
         chip.classList.toggle('active', chips[i] === currentChip);
       });
     }
 
+    // 6-deck casino shoe with automatic reshuffle at 25% penetration
     const suits = ['♠', '♥', '♦', '♣'];
     const values = [
-      {val: 1, label: 'A'}, {val: 2, label: '2'}, {val: 3, label: '3'}, {val: 4, label: '4'},
-      {val: 5, label: '5'}, {val: 6, label: '6'}, {val: 7, label: '7'}, {val: 8, label: '8'},
-      {val: 9, label: '9'}, {val: 10, label: '10'}, {val: 11, label: 'J'}, {val: 12, label: 'Q'}, {val: 13, label: 'K'},
+      { val: 1, label: 'A' }, { val: 2, label: '2' }, { val: 3, label: '3' }, { val: 4, label: '4' },
+      { val: 5, label: '5' }, { val: 6, label: '6' }, { val: 7, label: '7' }, { val: 8, label: '8' },
+      { val: 9, label: '9' }, { val: 10, label: '10' }, { val: 11, label: 'J' }, { val: 12, label: 'Q' }, { val: 13, label: 'K' }
     ];
-    function getDeck() {
-      let deck = [];
-      for (let s of suits)
-        for (let v of values)
-          deck.push({...v, suit: s, color: (s==='♥'||s==='♦')?'red':'black'});
-      return deck;
-    }
 
-    let deck = [], player = [], dealer = [], gameActive = false, bet = 0, dealerHidden = false;
-    function shuffle(deck) {
-      for (let i = deck.length - 1; i > 0; i--) {
-        let j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
+    let shoe = [];
+    function buildShoe(numDecks = 6) {
+      const s = [];
+      for (let d = 0; d < numDecks; d++) {
+        for (const suit of suits) {
+          for (const v of values) {
+            s.push({ ...v, suit, color: (suit === '♥' || suit === '♦') ? 'red' : 'black' });
+          }
+        }
       }
+      for (let i = s.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [s[i], s[j]] = [s[j], s[i]];
+      }
+      return s;
     }
 
-    function startGame() {
-      deck = getDeck(); shuffle(deck);
-      player = [deck.pop(), deck.pop()];
-      dealer = [deck.pop(), deck.pop()];
-      dealerHidden = true;
-      showCards();
-      document.getElementById('result').textContent = '';
-      document.getElementById('hitBtn').style.display = '';
-      document.getElementById('standBtn').style.display = '';
-      document.getElementById('dealBtn').style.display = 'none';
-      gameActive = true;
-      showScores();
-      if (score(player) === 21) stand();
+    function drawCard() {
+      if (shoe.length < 52) shoe = buildShoe(6);
+      return shoe.pop();
     }
-    function showCards() {
-      let dC = document.getElementById('dealerCards');
-      dC.innerHTML = '';
-      dealer.forEach((c,i) => {
-        let div = document.createElement('div');
-        div.className = 'card'+((c.color==='red')?' red':'');
-        if (i===1 && dealerHidden && gameActive) div.className += ' back', div.innerHTML = '';
-        else div.innerHTML = `<div>${c.label}</div><div style="font-size:1.3em">${c.suit}</div>`;
-        dC.appendChild(div);
-      });
-      let pC = document.getElementById('playerCards');
-      pC.innerHTML = '';
-      player.forEach(c => {
-        let div = document.createElement('div');
-        div.className = 'card'+((c.color==='red')?' red':'');
-        div.innerHTML = `<div>${c.label}</div><div style="font-size:1.3em">${c.suit}</div>`;
-        pC.appendChild(div);
-      });
-    }
+    shoe = buildShoe(6);
+
+    let player = [], dealer = [], gameActive = false, dealerDrawing = false, bet = 0, dealerHidden = false;
+
     function score(hand) {
       let s = 0, aces = 0;
-      for (let c of hand) {
-        if (c.val === 1) {s += 11; aces++;}
+      for (const c of hand) {
+        if (c.val === 1) { s += 11; aces++; }
         else if (c.val >= 11) s += 10;
         else s += c.val;
       }
-      while (s > 21 && aces) {s -= 10; aces--;}
+      while (s > 21 && aces) { s -= 10; aces--; }
       return s;
     }
-    function showScores() {
-      document.getElementById('playerScore').textContent = `Очки: ${score(player)}`;
-      document.getElementById('dealerScore').textContent =
-        (dealerHidden && gameActive ? 'Очки: ?' : `Очки: ${score(dealer)}`);
-    }
-    function endGame(msg, cls, win = 0) {
-      dealerHidden = false;
-      showCards(); showScores();
-      document.getElementById('result').innerHTML = msg;
-      document.getElementById('result').className = 'result '+cls;
-      document.getElementById('hitBtn').style.display = 'none';
-      document.getElementById('standBtn').style.display = 'none';
-      document.getElementById('dealBtn').style.display = '';
-      if (win > 0) {balance += win;}
-      updateBalance();
-      gameActive = false;
+
+    function isNaturalBlackjack(hand) {
+      return hand.length === 2 && score(hand) === 21;
     }
 
-    document.getElementById('dealBtn').onclick = function() {
-      bet = parseInt(document.getElementById('betAmount').value);
-      if (!bet || bet < 10 || bet > balance) {
-        document.getElementById('result').textContent = "Введіть коректну ставку!";
-        document.getElementById('result').className = 'result';
+    function showCards() {
+      const dC = document.getElementById('dealerCards');
+      dC.innerHTML = '';
+      dealer.forEach((c, i) => {
+        const div = document.createElement('div');
+        div.className = 'card' + (c.color === 'red' ? ' red' : '');
+        if (i === 1 && dealerHidden) {
+          div.className += ' back';
+          div.innerHTML = '';
+        } else {
+          div.innerHTML = `<div>${c.label}</div><div style="font-size:1.15em">${c.suit}</div>`;
+        }
+        dC.appendChild(div);
+      });
+
+      const pC = document.getElementById('playerCards');
+      pC.innerHTML = '';
+      player.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'card' + (c.color === 'red' ? ' red' : '');
+        div.innerHTML = `<div>${c.label}</div><div style="font-size:1.15em">${c.suit}</div>`;
+        pC.appendChild(div);
+      });
+    }
+
+    function showScores() {
+      document.getElementById('playerScore').textContent = `Очки: ${score(player)}${isNaturalBlackjack(player) ? ' (Blackjack!)' : ''}`;
+      if (dealerHidden && dealer.length > 0) {
+        const upScore = score([dealer[0]]);
+        document.getElementById('dealerScore').textContent = `Відкрита карта: ${upScore}`;
+      } else {
+        document.getElementById('dealerScore').textContent = `Очки: ${score(dealer)}${isNaturalBlackjack(dealer) ? ' (Blackjack!)' : ''}`;
+      }
+    }
+
+    function setControlsForPlay(canDouble) {
+      document.getElementById('dealBtn').style.display = 'none';
+      document.getElementById('clearBetBtn').style.display = 'none';
+      document.getElementById('betAmount').disabled = true;
+      document.getElementById('hitBtn').style.display = '';
+      document.getElementById('standBtn').style.display = '';
+      document.getElementById('doubleBtn').style.display = canDouble ? '' : 'none';
+    }
+
+    function setControlsForBetting() {
+      document.getElementById('hitBtn').style.display = 'none';
+      document.getElementById('standBtn').style.display = 'none';
+      document.getElementById('doubleBtn').style.display = 'none';
+      document.getElementById('dealBtn').style.display = '';
+      document.getElementById('clearBetBtn').style.display = '';
+      document.getElementById('betAmount').disabled = false;
+    }
+
+    async function endGame(msg, cls, payout = 0) {
+      dealerHidden = false;
+      gameActive = false;
+      dealerDrawing = false;
+      showCards();
+      showScores();
+      setControlsForBetting();
+
+      const resEl = document.getElementById('result');
+      resEl.innerHTML = msg;
+      resEl.className = 'result ' + cls;
+
+      if (payout > 0) {
+        await CasinoEngine.adjustBalance(payout, {
+          type: cls === 'push' ? 'refund' : 'win',
+          game: 'Blackjack 21',
+          note: msg.replace(/<[^>]*>/g, '')
+        });
+      }
+      if (cls === 'win') CasinoEngine.playSound('winSound');
+      else if (cls === 'lose') CasinoEngine.playSound('loseSound');
+      renderBalance();
+    }
+
+    function startGame() {
+      player = [drawCard(), drawCard()];
+      dealer = [drawCard(), drawCard()];
+      dealerHidden = true;
+      gameActive = true;
+      dealerDrawing = false;
+
+      document.getElementById('result').textContent = '';
+      document.getElementById('result').className = 'result';
+      showCards();
+      showScores();
+
+      const playerBJ = isNaturalBlackjack(player);
+      const dealerBJ = isNaturalBlackjack(dealer);
+
+      if (playerBJ || dealerBJ) {
+        if (playerBJ && dealerBJ) {
+          endGame(`Обидва мають Blackjack — повернення ставки (${bet} ₴)`, 'push', bet);
+        } else if (playerBJ) {
+          const bjPayout = Math.floor(bet * 2.5); // 3:2 natural Blackjack payout!
+          endGame(`🃏 Натуральний Blackjack! Виплата 3:2 (+${bjPayout} ₴)`, 'win', bjPayout);
+        } else {
+          endGame(`У дилера Blackjack. Ви програли (${bet} ₴).`, 'lose', 0);
+        }
         return;
       }
-      balance -= bet;
-      updateBalance();
+
+      const canDouble = CasinoEngine.getBalance() >= bet;
+      setControlsForPlay(canDouble);
+    }
+
+    document.getElementById('dealBtn').onclick = async function () {
+      if (gameActive || dealerDrawing) return;
+      const inputBet = parseInt(document.getElementById('betAmount').value, 10);
+      balance = CasinoEngine.getBalance();
+
+      if (!inputBet || inputBet < 10 || inputBet > 5000) {
+        document.getElementById('result').textContent = "Ставка має бути від 10 до 5 000 ₴!";
+        document.getElementById('result').className = 'result lose';
+        return;
+      }
+      if (inputBet > balance) {
+        document.getElementById('result').textContent = "Недостатньо коштів на балансі!";
+        document.getElementById('result').className = 'result lose';
+        return;
+      }
+
+      bet = inputBet;
+      await CasinoEngine.adjustBalance(-bet, {
+        type: 'bet',
+        game: 'Blackjack 21',
+        note: `Роздача зі ставкою ${bet} ₴`
+      });
+      renderBalance();
       startGame();
     };
-    document.getElementById('hitBtn').onclick = function() {
-      if (!gameActive) return;
-      player.push(deck.pop());
-      showCards(); showScores();
-      if (score(player) > 21) endGame("Перебір! Ви програли.", "lose");
-      else if (score(player) === 21) stand();
-    };
-    document.getElementById('standBtn').onclick = stand;
-    function stand() {
-      dealerHidden = false;
-      showCards(); showScores();
-      while (score(dealer) < 17) {
-        dealer.push(deck.pop());
-        showCards(); showScores();
+
+    document.getElementById('hitBtn').onclick = function () {
+      if (!gameActive || dealerDrawing) return;
+      document.getElementById('doubleBtn').style.display = 'none';
+      player.push(drawCard());
+      showCards();
+      showScores();
+
+      const pScore = score(player);
+      if (pScore > 21) {
+        endGame(`Перебір (${pScore})! Ставка ${bet} ₴ програла.`, "lose", 0);
+      } else if (pScore === 21) {
+        stand();
       }
-      let p = score(player), d = score(dealer);
-      if (d > 21 || p > d) endGame("Ви виграли! 🎉", "win", bet*2);
-      else if (p === d) endGame("Нічия!", "push", bet);
-      else endGame("Ви програли.", "lose");
+    };
+
+    document.getElementById('doubleBtn').onclick = async function () {
+      if (!gameActive || dealerDrawing || player.length !== 2) return;
+      if (CasinoEngine.getBalance() < bet) return;
+
+      await CasinoEngine.adjustBalance(-bet, {
+        type: 'bet',
+        game: 'Blackjack 21',
+        note: `Подвоєння ставки (+${bet} ₴)`
+      });
+      bet *= 2;
+      renderBalance();
+
+      player.push(drawCard());
+      showCards();
+      showScores();
+
+      if (score(player) > 21) {
+        endGame(`Перебір після подвоєння (${score(player)})! Програш ${bet} ₴.`, "lose", 0);
+      } else {
+        stand();
+      }
+    };
+
+    document.getElementById('standBtn').onclick = stand;
+
+    function stand() {
+      if (!gameActive || dealerDrawing) return;
+      dealerDrawing = true;
+      dealerHidden = false;
+      document.getElementById('hitBtn').style.display = 'none';
+      document.getElementById('standBtn').style.display = 'none';
+      document.getElementById('doubleBtn').style.display = 'none';
+      showCards();
+      showScores();
+
+      function dealerStep() {
+        if (score(dealer) < 17) {
+          setTimeout(() => {
+            dealer.push(drawCard());
+            showCards();
+            showScores();
+            dealerStep();
+          }, 480);
+        } else {
+          const p = score(player), d = score(dealer);
+          if (d > 21) {
+            endGame(`У дилера перебір (${d})! Ви виграли +${bet * 2} ₴`, "win", bet * 2);
+          } else if (p > d) {
+            endGame(`Перемога ${p} проти ${d}! Виплата +${bet * 2} ₴`, "win", bet * 2);
+          } else if (p === d) {
+            endGame(`Нічия (${p} : ${d}) — повернення ставки ${bet} ₴`, "push", bet);
+          } else {
+            endGame(`Дилер переміг (${d} проти ${p}).`, "lose", 0);
+          }
+        }
+      }
+      setTimeout(dealerStep, 360);
     }
   </script>
 </body>

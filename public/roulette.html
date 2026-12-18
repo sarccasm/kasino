@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="casino-engine.js"></script>
   <style>
     body {
       margin: 0;
@@ -15,12 +16,17 @@
     }
     .page-heading {
       text-align: center;
-      margin: 26px 16px 8px;
+      margin: 22px 16px 4px;
     }
     .page-heading h1 {
       font-size: clamp(1.6rem, 3vw, 2.2rem);
       color: var(--gold-light);
+      margin: 0 0 4px;
+    }
+    .page-heading p {
       margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
     }
     .casino-wrapper {
       display: flex;
@@ -29,7 +35,7 @@
       justify-content: center;
       flex-wrap: wrap;
       max-width: 1180px;
-      margin: 20px auto 56px;
+      margin: 18px auto 56px;
       padding: 0 16px;
     }
     .roulette-col {
@@ -53,27 +59,26 @@
     #rouletteBall {
       position: absolute;
       z-index: 2;
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #ffffff, #d9d1c0);
       border: 2px solid var(--gold-main);
-      box-shadow: 0 0 12px rgba(255, 255, 255, 0.65);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.75);
       pointer-events: none;
-      transition: left 0.16s, top 0.16s;
     }
     .arrow {
       position: absolute;
       left: 50%;
-      top: -28px;
+      top: -26px;
       transform: translateX(-50%) rotate(180deg);
-      font-size: 36px;
+      font-size: 34px;
       color: var(--gold-light);
       text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
       z-index: 3;
     }
     .history-row {
-      margin: 20px 0 0;
+      margin: 18px 0 0;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
@@ -83,7 +88,7 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -101,9 +106,9 @@
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
       border: 1px solid var(--gold-border);
-      padding: 24px 24px 28px;
+      padding: 22px 22px 26px;
       width: 100%;
-      max-width: 610px;
+      max-width: 620px;
       position: relative;
     }
     .roulette-table-scroll {
@@ -113,7 +118,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       align-items: center;
       width: 100%;
     }
@@ -129,7 +134,7 @@
     }
     .cell, .bet-cell {
       width: 100%;
-      height: 36px;
+      height: 38px;
       margin: 0;
       font-weight: 600;
       display: flex;
@@ -140,6 +145,7 @@
       cursor: pointer;
       border: 1px solid rgba(201, 162, 74, 0.28);
       user-select: none;
+      position: relative;
       transition: all var(--transition-fast);
     }
     .cell.red { background: #5a0f1e; color: var(--text-primary); }
@@ -155,13 +161,32 @@
     .cell.win, .bet-cell.win {
       background: var(--gold-light) !important;
       color: var(--text-on-gold) !important;
+      box-shadow: 0 0 18px rgba(224, 184, 106, 0.65);
+    }
+    .chip-badge {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-main));
+      color: var(--text-on-gold);
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      border: 1px solid #fff6;
+      pointer-events: none;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
     }
     .bet-row {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 5px;
-      margin: 6px 0 0;
+      margin: 5px 0 0;
       width: 100%;
+    }
+    .dozen-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     .bet-cell {
       background: rgba(255, 255, 255, 0.04);
@@ -181,7 +206,7 @@
     }
 
     .chip-row {
-      margin: 12px 0 18px;
+      margin: 14px 0 14px;
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
@@ -201,6 +226,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      user-select: none;
       transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
     }
     .chip:hover { transform: translateY(-2px); }
@@ -215,41 +241,48 @@
     .chip.blue { background: #1c2c3d; }
 
     .controls {
-      margin-top: 16px;
+      margin-top: 10px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .controls-bar {
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
     .bet-label {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: var(--text-secondary);
     }
     .bet-amount {
-      width: 96px;
+      width: 90px;
       text-align: center;
       font-weight: 600;
     }
     .spin-btn {
-      padding: 11px 32px;
-      font-size: 1rem;
+      padding: 11px 28px;
+      font-size: 0.98rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
     .balance {
-      margin-top: 4px;
+      margin-top: 2px;
       font-weight: 600;
       color: var(--gold-light);
-      font-size: 1.05rem;
+      font-size: 1.02rem;
+    }
+    .total-stake-line {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+    .total-stake-line b {
+      color: var(--gold-light);
     }
     .result-row {
       margin-top: 14px;
@@ -279,6 +312,7 @@
   </header>
   <div class="page-heading">
     <h1>Європейська Рулетка</h1>
+    <p>Натискайте на числа, дюжини або кольори, щоб розмістити одну чи кілька фішок на столі</p>
   </div>
   <div class="casino-wrapper">
     <div class="roulette-col">
@@ -296,9 +330,11 @@
       </div>
       <div class="chip-row" id="chipRow"></div>
       <div class="controls">
+        <div class="total-stake-line" id="stakeSummary">Ставки на столі: <b>0 ₴</b></div>
         <div class="controls-bar">
-          <span class="bet-label">Ваша ставка:</span>
-          <input class="bet-amount" id="betAmount" type="number" min="10" value="10">
+          <span class="bet-label">Фішка:</span>
+          <input class="bet-amount" id="betAmount" type="number" min="10" max="5000" step="10" value="50">
+          <button class="btn-ghost" type="button" id="clearBetsBtn" style="padding:10px 14px;">Очистити стіл</button>
           <button class="spin-btn" id="spinBtn">Крутити</button>
         </div>
         <div class="balance" id="balance"></div>
@@ -328,77 +364,98 @@
       {number: 18, color: 'red'},  {number: 29, color: 'black'},
       {number: 7, color: 'red'},   {number: 28, color: 'black'},
       {number: 12, color: 'red'},  {number: 35, color: 'black'},
-      {number: 3, color: 'red'},   {number: 26, color: 'black'},
+      {number: 3, color: 'red'},   {number: 26, color: 'black'}
     ];
+
     const svg = document.getElementById('rouletteWheel');
     const cx = 185, cy = 185, r = 170, total = sectorData.length;
     svg.innerHTML = "";
     for (let i = 0; i < total; i++) {
-      const startAngle = (i / total) * 2 * Math.PI - Math.PI/2;
-      const endAngle = ((i + 1) / total) * 2 * Math.PI - Math.PI/2;
+      const startAngle = (i / total) * 2 * Math.PI - Math.PI / 2;
+      const endAngle = ((i + 1) / total) * 2 * Math.PI - Math.PI / 2;
       const x1 = cx + r * Math.cos(startAngle), y1 = cy + r * Math.sin(startAngle);
       const x2 = cx + r * Math.cos(endAngle), y2 = cy + r * Math.sin(endAngle);
-      const largeArc = (endAngle - startAngle) > Math.PI ? 1 : 0;
-      const pathData = [
-        `M${cx},${cy}`,
-        `L${x1},${y1}`,
-        `A${r},${r} 0 ${largeArc} 1 ${x2},${y2}`,
-        `Z`
-      ].join(' ');
+      const pathData = `M${cx},${cy} L${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2} Z`;
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       path.setAttribute("d", pathData);
       path.setAttribute("fill", sectorData[i].color === 'red' ? "#6b1423" : (sectorData[i].color === 'black' ? "#151319" : "#0f3d2e"));
       path.setAttribute("stroke", "#c9a24a");
       path.setAttribute("stroke-width", "1.6");
       svg.appendChild(path);
+
       const angle = (startAngle + endAngle) / 2;
-      const tx = cx + (r-26) * Math.cos(angle);
-      const ty = cy + (r-26) * Math.sin(angle) + 6;
+      const tx = cx + (r - 24) * Math.cos(angle);
+      const ty = cy + (r - 24) * Math.sin(angle) + 5;
       const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      text.setAttribute("x", tx); text.setAttribute("y", ty);
+      text.setAttribute("x", tx);
+      text.setAttribute("y", ty);
       text.setAttribute("fill", "#f3ecdc");
-      text.setAttribute("font-size", "14");
+      text.setAttribute("font-size", "13.5");
       text.setAttribute("font-family", "Manrope,Arial,sans-serif");
       text.setAttribute("text-anchor", "middle");
       text.setAttribute("font-weight", "bold");
       text.textContent = sectorData[i].number;
       svg.appendChild(text);
     }
+
     const centerHub = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     centerHub.setAttribute("cx", cx);
     centerHub.setAttribute("cy", cy);
-    centerHub.setAttribute("r", 74);
+    centerHub.setAttribute("r", 76);
     centerHub.setAttribute("fill", "#121017");
     centerHub.setAttribute("stroke", "#c9a24a");
     centerHub.setAttribute("stroke-width", "2");
     svg.appendChild(centerHub);
+
     const ball = document.getElementById('rouletteBall');
-    function setBallPos(index) {
-      const angle = ((index / total) * 2 * Math.PI) - Math.PI/2;
-      const rBall = r - 19;
-      ball.style.left = (cx + rBall * Math.cos(angle) - 12) + "px";
-      ball.style.top = (cy + rBall * Math.sin(angle) - 12) + "px";
+    // Position ball accurately at the CENTER of pocket `index` (or fractional angle)
+    function setBallAngle(pocketFloat, radiusOffset = 0) {
+      const angle = (((pocketFloat + 0.5) / total) * 2 * Math.PI) - Math.PI / 2;
+      const rBall = r - 22 - radiusOffset;
+      ball.style.left = (cx + rBall * Math.cos(angle) - 9) + "px";
+      ball.style.top = (cy + rBall * Math.sin(angle) - 9) + "px";
     }
-    setBallPos(0);
+    setBallAngle(0, 18);
 
     const numberLayout = [
       [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36],
       [2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35],
-      [1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34],
+      [1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34]
     ];
     const colorsByNum = {};
     sectorData.forEach(s => colorsByNum[s.number] = s.color);
 
+    // Multi-bet map: key -> { key, label, type, value, coeff, amount, el }
+    const activeBets = new Map();
+    const cellRegistry = [];
+    let spinning = false;
+
+    function registerBetCell(el, spec) {
+      spec.el = el;
+      cellRegistry.push(spec);
+      el.onclick = () => placeChipOnCell(spec);
+    }
+
     const table = document.getElementById('rouletteTable');
     table.innerHTML = '';
+
+    // Zero
     const zeroRow = document.createElement('div');
     zeroRow.className = 'row';
     const zeroCell = document.createElement('div');
     zeroCell.className = 'cell green';
     zeroCell.textContent = '0';
-    zeroCell.onclick = () => selectBet('number', 0);
+    registerBetCell(zeroCell, {
+      key: 'num_0',
+      label: 'Число 0',
+      type: 'number',
+      coeff: 36,
+      matches: sec => sec.number === 0
+    });
     zeroRow.appendChild(zeroCell);
     table.appendChild(zeroRow);
+
+    // 1..36 grid
     for (let i = 0; i < 3; i++) {
       const row = document.createElement('div');
       row.className = 'row';
@@ -407,34 +464,70 @@
         const cell = document.createElement('div');
         cell.className = 'cell ' + colorsByNum[n];
         cell.textContent = n;
-        cell.onclick = () => selectBet('number', n);
+        registerBetCell(cell, {
+          key: 'num_' + n,
+          label: 'Число ' + n,
+          type: 'number',
+          coeff: 36,
+          matches: sec => sec.number === n
+        });
         row.appendChild(cell);
       }
       table.appendChild(row);
     }
-    const bets1 = [
-      {name: '1 to 18', type: 'range', value: [1, 18]},
-      {name: 'EV', type: 'even', value: null},
-      {name: 'RED', type: 'color', value: 'red'},
-      {name: 'BLACK', type: 'color', value: 'black'},
-      {name: 'OD', type: 'odd', value: null},
-      {name: '19 to 36', type: 'range', value: [19, 36]}
+
+    // Dozens (3x payout!)
+    const dozens = [
+      { key: 'doz_1', name: '1-ша 12 (1–12)', min: 1, max: 12 },
+      { key: 'doz_2', name: '2-га 12 (13–24)', min: 13, max: 24 },
+      { key: 'doz_3', name: '3-тя 12 (25–36)', min: 25, max: 36 }
+    ];
+    const dozenRow = document.createElement('div');
+    dozenRow.className = 'bet-row dozen-row';
+    dozens.forEach(d => {
+      const cell = document.createElement('div');
+      cell.className = 'bet-cell';
+      cell.textContent = d.name;
+      registerBetCell(cell, {
+        key: d.key,
+        label: d.name,
+        type: 'dozen',
+        coeff: 3,
+        matches: sec => sec.number >= d.min && sec.number <= d.max
+      });
+      dozenRow.appendChild(cell);
+    });
+    table.appendChild(dozenRow);
+
+    // Even-money outside bets (2x payout)
+    const outsideBets = [
+      { key: 'low',   name: '1–18',   cls: '',      matches: s => s.number >= 1 && s.number <= 18 },
+      { key: 'even',  name: 'ПАРНІ',  cls: '',      matches: s => s.number !== 0 && s.number % 2 === 0 },
+      { key: 'red',   name: 'RED',    cls: 'red',   matches: s => s.color === 'red' },
+      { key: 'black', name: 'BLACK',  cls: 'black', matches: s => s.color === 'black' },
+      { key: 'odd',   name: 'НЕПАРНІ',cls: '',      matches: s => s.number % 2 === 1 },
+      { key: 'high',  name: '19–36',  cls: '',      matches: s => s.number >= 19 && s.number <= 36 }
     ];
     const betRow = document.createElement('div');
     betRow.className = 'bet-row';
-    bets1.forEach(b => {
+    outsideBets.forEach(b => {
       const cell = document.createElement('div');
-      cell.className = 'bet-cell';
-      if (b.name === 'RED') cell.classList.add('red');
-      if (b.name === 'BLACK') cell.classList.add('black');
+      cell.className = 'bet-cell' + (b.cls ? ' ' + b.cls : '');
       cell.textContent = b.name;
-      cell.onclick = () => selectBet(b.type, b.value);
+      registerBetCell(cell, {
+        key: b.key,
+        label: b.name,
+        type: 'outside',
+        coeff: 2,
+        matches: b.matches
+      });
       betRow.appendChild(cell);
     });
     table.appendChild(betRow);
 
+    // Chips
     const chipDenoms = [10, 50, 100, 500, 1000];
-    let currentChip = chipDenoms[0];
+    let currentChip = chipDenoms[1];
     const chipRow = document.getElementById('chipRow');
     chipRow.innerHTML = '';
     chipDenoms.forEach(d => {
@@ -457,121 +550,187 @@
       });
     }
 
-    let betType = 'number', betValue = 0;
-    function selectBet(type, value) {
-      betType = type; betValue = value;
-      table.querySelectorAll('.cell, .bet-cell').forEach(c => c.classList.remove('selected'));
-      if (type === 'number') {
-        table.querySelectorAll('.cell').forEach(c => {
-          if (parseInt(c.textContent) === value) c.classList.add('selected');
-        });
-        if (value === 0) zeroCell.classList.add('selected');
-      } else if (type === 'color' || type === 'even' || type === 'odd' || type === 'range') {
-        table.querySelectorAll('.bet-cell').forEach(c => {
-          if (c.textContent === (
-            type === 'color' ? (value === 'red' ? 'RED' : 'BLACK')
-            : type === 'even' ? 'EV'
-            : type === 'odd' ? 'OD'
-            : (value[0] === 1 ? '1 to 18' : '19 to 36')
-          )) c.classList.add('selected');
-        });
-      }
+    function getTotalStaked() {
+      let sum = 0;
+      activeBets.forEach(b => sum += b.amount);
+      return sum;
     }
-    selectBet('number', 0);
 
-    let balance = parseInt(localStorage.getItem('balance') || "10000");
-    function updateBalance() {
-      document.getElementById('balance').innerHTML = `Баланс: <b>${balance}₴</b>`;
-      localStorage.setItem('balance', balance);
+    function renderBetBadges() {
+      cellRegistry.forEach(spec => {
+        const old = spec.el.querySelector('.chip-badge');
+        if (old) old.remove();
+        const active = activeBets.get(spec.key);
+        if (active && active.amount > 0) {
+          spec.el.classList.add('selected');
+          const badge = document.createElement('span');
+          badge.className = 'chip-badge';
+          badge.textContent = active.amount >= 1000 ? (active.amount / 1000).toFixed(1).replace('.0', '') + 'k' : active.amount;
+          spec.el.appendChild(badge);
+        } else {
+          spec.el.classList.remove('selected');
+        }
+      });
+      document.getElementById('stakeSummary').innerHTML = `Ставки на столі: <b>${getTotalStaked()} ₴</b>`;
     }
-    updateBalance();
 
-    const spinBtn = document.getElementById('spinBtn');
-    spinBtn.onclick = function() {
-      const betAmount = parseInt(document.getElementById('betAmount').value);
-      if (!betAmount || betAmount < 10 || betAmount > balance) {
-        showResult("Введіть коректну суму ставки!", true);
+    function placeChipOnCell(spec) {
+      if (spinning) return;
+      cellRegistry.forEach(s => s.el.classList.remove('win'));
+      const addVal = Math.max(10, parseInt(document.getElementById('betAmount').value, 10) || currentChip);
+      const avail = CasinoEngine.getBalance();
+      if (getTotalStaked() + addVal > avail) {
+        showResult("Недостатньо балансу для додавання цієї фішки!", true);
         return;
       }
-      spinBtn.disabled = true;
-      spinBtn.style.opacity = 0.5;
-      playAudio('rouletteAudio');
-      let winIndex = Math.floor(Math.random() * total);
-      let t = 0, steps = 72 + winIndex;
-      function animateBall() {
-        setBallPos(t % total);
-        if (t < steps) {
-          t++;
-          setTimeout(animateBall, Math.max(13, 120 - Math.sqrt(t)*9));
-        } else {
-          finishSpin(winIndex, betAmount);
-        }
+      const existing = activeBets.get(spec.key);
+      if (existing) {
+        existing.amount += addVal;
+      } else {
+        activeBets.set(spec.key, { ...spec, amount: addVal });
       }
-      animateBall();
+      renderBetBadges();
+    }
+
+    document.getElementById('clearBetsBtn').onclick = () => {
+      if (spinning) return;
+      activeBets.clear();
+      cellRegistry.forEach(s => s.el.classList.remove('win'));
+      renderBetBadges();
     };
 
-    function finishSpin(winIndex, betAmount) {
-      let winSector = sectorData[winIndex];
-      let win = 0, coeff = 0;
-      if (betType === 'number' && winSector.number == betValue) coeff = 36;
-      else if (betType === 'color' && winSector.color === betValue) coeff = 2;
-      else if (betType === 'even' && winSector.number !== 0 && winSector.number % 2 === 0) coeff = 2;
-      else if (betType === 'odd' && winSector.number % 2 === 1) coeff = 2;
-      else if (betType === 'range' && winSector.number >= betValue[0] && winSector.number <= betValue[1]) coeff = 2;
-      win = coeff ? betAmount * coeff : 0;
-      balance = balance - betAmount + win;
-      updateBalance();
-      addHistory(winSector);
-      table.querySelectorAll('.cell, .bet-cell, .cell.green').forEach(c => c.classList.remove('win'));
-      if (betType === 'number') {
-        table.querySelectorAll('.cell').forEach(c => {
-          if (parseInt(c.textContent) === winSector.number) c.classList.add('win');
-        });
-        if (winSector.number === 0) zeroCell.classList.add('win');
-      } else if (betType === 'color' || betType === 'even' || betType === 'odd' || betType === 'range') {
-        table.querySelectorAll('.bet-cell').forEach(c => {
-          if (c.textContent === (
-            betType === 'color' ? (betValue === 'red' ? 'RED' : 'BLACK')
-            : betType === 'even' ? 'EV'
-            : betType === 'odd' ? 'OD'
-            : (betValue[0] === 1 ? '1 to 18' : '19 to 36')
-          )) c.classList.add('win');
-        });
+    function renderBalance() {
+      const bal = CasinoEngine.getBalance();
+      document.getElementById('balance').innerHTML = `Баланс: <b>${bal} ₴</b>`;
+    }
+    renderBalance();
+
+    const spinBtn = document.getElementById('spinBtn');
+    spinBtn.onclick = async function () {
+      if (spinning) return;
+
+      // If user didn't click any cell yet, default to placing current betAmount on RED so 1-click spin still works smoothly
+      if (activeBets.size === 0) {
+        const redSpec = cellRegistry.find(s => s.key === 'red');
+        placeChipOnCell(redSpec);
+        if (activeBets.size === 0) return;
       }
-      setBallPos(winIndex);
+
+      const totalBet = getTotalStaked();
+      const avail = CasinoEngine.getBalance();
+      if (totalBet < 10 || totalBet > avail) {
+        showResult("Некоректна сума ставок або недостатньо балансу!", true);
+        return;
+      }
+
+      spinning = true;
+      spinBtn.disabled = true;
+      cellRegistry.forEach(s => s.el.classList.remove('win'));
+
+      // Deduct stake upfront
+      await CasinoEngine.adjustBalance(-totalBet, {
+        type: 'bet',
+        game: 'Європейська Рулетка',
+        note: `Ставки на столі (${activeBets.size} поз.)`
+      });
+      renderBalance();
+      showResult("Кулька обертається по треку...", false);
+      CasinoEngine.playSound('rouletteAudio');
+
+      const winIndex = Math.floor(Math.random() * total);
+      const totalLaps = 4 * total + winIndex;
+      const duration = 3600;
+      const startTs = performance.now();
+
+      function frame(now) {
+        const p = Math.min(1, (now - startTs) / duration);
+        // Smooth cubic-out deceleration + ball spiraling inward from outer track into pocket
+        const eased = 1 - Math.pow(1 - p, 3.2);
+        const currentPocket = eased * totalLaps;
+        const spiralOffset = p < 0.7 ? -6 : ((p - 0.7) / 0.3) * 18 - 6;
+        setBallAngle(currentPocket % total, spiralOffset);
+
+        if (p < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          setBallAngle(winIndex, 12);
+          finishSpin(winIndex, totalBet);
+        }
+      }
+      requestAnimationFrame(frame);
+    };
+
+    async function finishSpin(winIndex, totalBet) {
+      const winSector = sectorData[winIndex];
+      let totalWin = 0;
+
+      // Highlight ONLY the actual winning number & winning outside zones!
+      cellRegistry.forEach(spec => {
+        if (spec.matches(winSector)) {
+          spec.el.classList.add('win');
+        }
+      });
+
+      activeBets.forEach(betObj => {
+        if (betObj.matches(winSector)) {
+          totalWin += betObj.amount * betObj.coeff;
+        }
+      });
+
+      if (totalWin > 0) {
+        await CasinoEngine.adjustBalance(totalWin, {
+          type: 'win',
+          game: 'Європейська Рулетка',
+          note: `Випало ${winSector.number} (${winSector.color.toUpperCase()})`
+        });
+        CasinoEngine.playSound('audio-win');
+      } else {
+        CasinoEngine.playSound('audio-lose');
+      }
+
+      renderBalance();
+      addHistory(winSector);
+
+      const colorLabel = winSector.color === 'red' ? 'ЧЕРВОНЕ' : winSector.color === 'black' ? 'ЧОРНЕ' : 'ЗЕРО';
+      const net = totalWin - totalBet;
       showResult(
-        `Випало: <b>${winSector.number}</b> (${winSector.color.toUpperCase()})<br>` +
-        (win ? `<span class="win">Ви виграли ${win}₴!</span>` : `<span class="lose">Ви програли.</span>`)
+        `Випало: <b>${winSector.number}</b> (${colorLabel})<br>` +
+        (totalWin > 0
+          ? `<span class="win">Виплата: +${totalWin} ₴ (${net >= 0 ? 'чистими +' + net : net} ₴)</span>`
+          : `<span class="lose">Ставки (${totalBet} ₴) не зіграли.</span>`),
+        false
       );
-      playAudio(win ? 'audio-win' : 'audio-lose');
+
+      // Clear bets only if balance can't repeat them on next spin
+      if (CasinoEngine.getBalance() < totalBet) {
+        activeBets.clear();
+        renderBetBadges();
+      }
+
       setTimeout(() => {
+        spinning = false;
         spinBtn.disabled = false;
-        spinBtn.style.opacity = 1;
-      }, 1700);
+      }, 600);
     }
 
     function showResult(text, isError) {
-      document.getElementById('result').innerHTML = text;
-      document.getElementById('result').style.color = isError ? '#ffe066' : '';
+      const el = document.getElementById('result');
+      el.innerHTML = text;
+      el.style.color = isError ? 'var(--status-lose)' : '';
     }
-    let history = [];
+
+    const history = [];
     function addHistory(sector) {
       history.unshift(sector);
-      if (history.length > 8) history.length = 8;
-      updateHistory();
-    }
-    function updateHistory() {
+      if (history.length > 10) history.length = 10;
       const h = document.getElementById('history');
       h.innerHTML = '';
       history.forEach(s => {
-        let el = document.createElement('div');
+        const el = document.createElement('div');
         el.className = `hist-num ${s.color}`;
         el.textContent = s.number;
         h.appendChild(el);
       });
-    }
-    function playAudio(id) {
-      try { document.getElementById(id).currentTime = 0; document.getElementById(id).play(); } catch (e) {}
     }
   </script>
 </body>

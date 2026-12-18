@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="casino-engine.js"></script>
   <style>
     body {
       margin: 0;
@@ -17,9 +18,9 @@
     }
     .admin-main {
       width: 100%;
-      max-width: 760px;
+      max-width: 900px;
       margin: 0 auto;
-      padding: 36px 16px 64px;
+      padding: 32px 16px 64px;
       display: flex;
       flex-direction: column;
       gap: 22px;
@@ -36,23 +37,52 @@
       font-size: clamp(1.6rem, 3vw, 2.1rem);
       margin: 0;
     }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .kpi-card {
+      background: linear-gradient(165deg, var(--bg-card-start) 0%, var(--bg-card-end) 100%);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+    .kpi-card small {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .kpi-card b {
+      font-size: 1.4rem;
+      color: var(--gold-light);
+      font-variant-numeric: tabular-nums;
+    }
     .admin-card {
       background: linear-gradient(165deg, var(--bg-card-start) 0%, var(--bg-card-end) 100%);
       border: 1px solid var(--gold-border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
-      padding: 24px;
+      padding: 22px 24px;
+    }
+    .admin-card h2 {
+      font-size: 1.2rem;
+      color: var(--gold-light);
+      margin: 0 0 14px;
     }
     .stats {
       font-family: var(--font-sans);
-      font-size: 0.98rem;
+      font-size: 0.94rem;
       white-space: pre-wrap;
       color: var(--text-primary);
-      padding: 16px 18px;
+      padding: 14px 16px;
       border-radius: var(--radius-sm);
       background: rgba(255, 255, 255, 0.025);
       border: 1px solid rgba(201, 162, 74, 0.18);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .admin-table-wrap {
       width: 100%;
@@ -61,16 +91,16 @@
     .admin-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     .admin-table th,
     .admin-table td {
       text-align: left;
-      padding: 12px 14px;
+      padding: 11px 12px;
       border-bottom: 1px solid rgba(201, 162, 74, 0.16);
     }
     .admin-table th {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.12em;
       color: var(--text-secondary);
@@ -104,89 +134,156 @@
       <button id="loadStatsBtn">Оновити статистику</button>
     </div>
 
-    <div id="loading">Завантаження показників...</div>
+    <div id="loading">Оновлення фінансових показників...</div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <small>Зібрана комісія (Rake)</small>
+        <b id="kpiCommission">0 ₴</b>
+      </div>
+      <div class="kpi-card">
+        <small>Обіг ставок</small>
+        <b id="kpiVolume">0 ₴</b>
+      </div>
+      <div class="kpi-card">
+        <small>Валовий дохід (GGR)</small>
+        <b id="kpiGgr">0 ₴</b>
+      </div>
+      <div class="kpi-card">
+        <small>Акаунтів у системі</small>
+        <b id="kpiUsers">0</b>
+      </div>
+    </div>
 
     <div class="admin-card">
-      <div class="stats" id="statsArea">Натисніть «Оновити статистику» для перегляду фінансового звіту.</div>
+      <h2>Зведення по залу</h2>
+      <div class="stats" id="statsArea">Завантаження фінансового звіту...</div>
       <div class="admin-table-wrap">
         <table class="admin-table">
           <thead>
             <tr>
-              <th>Показник залу</th>
-              <th style="text-align:right;">Статус / Значення</th>
+              <th>Гравець</th>
+              <th>Email</th>
+              <th>Роль</th>
+              <th style="text-align:right;">Баланс</th>
+              <th style="text-align:right;">Дія</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h2>Останні транзакції гравців</h2>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
             <tr>
-              <td>Комісія P2P-столів</td>
-              <td class="val">10% з банку</td>
+              <th>Час</th>
+              <th>Гравець</th>
+              <th>Стіл / Операція</th>
+              <th style="text-align:right;">Зміна</th>
             </tr>
-            <tr>
-              <td>Активні ігрові столи</td>
-              <td class="val">6 столів</td>
-            </tr>
-            <tr>
-              <td>Ліміти ставок</td>
-              <td class="val">10 ₴ – 1 000 ₴</td>
-            </tr>
-          </tbody>
+          </thead>
+          <tbody id="txTableBody"></tbody>
         </table>
       </div>
     </div>
   </main>
 
   <script>
-    const token = localStorage.getItem("jwt");
     const loadBtn = document.getElementById('loadStatsBtn');
     const statsArea = document.getElementById('statsArea');
     const loading = document.getElementById('loading');
 
-    function showDemoStats() {
-      const comm = parseInt(localStorage.getItem("totalCommission") || "240");
-      const rpsCount = JSON.parse(localStorage.getItem("rpsHistory") || "[]").length;
-      const coinCount = JSON.parse(localStorage.getItem("coinflipHistory") || "[]").length;
-      const diceCount = JSON.parse(localStorage.getItem("diceHistory") || "[]").length;
+    function creditUser(email) {
+      const accounts = CasinoEngine.getAccounts();
+      const target = accounts.find(a => a.email.toLowerCase() === email.toLowerCase());
+      if (!target) return;
+      target.balance += 500;
+      localStorage.setItem("casino_accounts_v2", JSON.stringify(accounts));
+      if (CasinoEngine.getCurrentUser().email.toLowerCase() === email.toLowerCase()) {
+        CasinoEngine.setBalance(target.balance, {
+          type: 'bonus',
+          game: 'Нарахування адміністратора',
+          note: '+500 ₴ бонус'
+        });
+      }
+      renderDashboard();
+    }
+    window.creditUser = creditUser;
+
+    async function renderDashboard() {
+      const token = localStorage.getItem("jwt");
+      let serverCommission = null;
+
+      if (!CasinoEngine.isStaticEnv() && token) {
+        loading.style.display = 'block';
+        try {
+          const res = await fetch('/admin/stats', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (typeof data.totalCommission === 'number') {
+              serverCommission = data.totalCommission;
+            }
+          }
+        } catch {}
+        loading.style.display = 'none';
+      }
+
+      const comm = serverCommission !== null
+        ? serverCommission
+        : (parseInt(localStorage.getItem("totalCommission") || "240", 10) || 240);
+
+      const txs = CasinoEngine.getTransactions();
+      const totalBets = txs.filter(t => t.type === "bet").reduce((s, t) => s + Math.abs(t.delta), 0);
+      const totalWins = txs.filter(t => t.type === "win" || t.type === "refund").reduce((s, t) => s + t.delta, 0);
+      const ggr = totalBets - totalWins + comm;
+      const accounts = CasinoEngine.getAccounts();
+
+      document.getElementById("kpiCommission").textContent = `${comm} ₴`;
+      document.getElementById("kpiVolume").textContent = `${totalBets} ₴`;
+      document.getElementById("kpiGgr").textContent = `${ggr >= 0 ? '+' + ggr : ggr} ₴`;
+      document.getElementById("kpiUsers").textContent = String(accounts.length);
+
       statsArea.textContent =
-        `💰 Загальна комісія: ${comm} монет\n` +
-        `🎮 Зіграно ігор (сесія): ${rpsCount + coinCount + diceCount}`;
+        `Зібрана комісія столів: ${comm} ₴ · Всього транзакцій у журналі: ${txs.length} · Активних столів: 6 (RTP 96.3% – 98.5%)`;
+
+      const usersTbody = document.getElementById("usersTableBody");
+      usersTbody.innerHTML = accounts.map(a => `
+        <tr>
+          <td><b>${a.nickname}</b></td>
+          <td style="color:var(--text-secondary)">${a.email}</td>
+          <td>${a.role === 'admin' ? '<span style="color:var(--gold-light)">Admin</span>' : 'Player'}</td>
+          <td class="val">${a.balance} ₴</td>
+          <td style="text-align:right;">
+            <button class="btn-outline" style="padding:4px 10px;font-size:0.78rem;" onclick="creditUser('${a.email}')">+500 ₴</button>
+          </td>
+        </tr>
+      `).join("");
+
+      const txTbody = document.getElementById("txTableBody");
+      if (!txs.length) {
+        txTbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-secondary);text-align:center;">Транзакцій поки немає</td></tr>`;
+      } else {
+        txTbody.innerHTML = txs.slice(0, 12).map(t => `
+          <tr>
+            <td style="color:var(--text-secondary)">${new Date(t.time).toLocaleTimeString()}</td>
+            <td><b>${t.user}</b></td>
+            <td>${t.game} <span style="color:var(--text-muted)">(${t.note || t.type})</span></td>
+            <td class="val" style="color:${t.delta >= 0 ? 'var(--status-win)' : 'var(--status-lose)'}">
+              ${t.delta >= 0 ? '+' + t.delta : t.delta} ₴
+            </td>
+          </tr>
+        `).join("");
+      }
     }
 
-    loadBtn.addEventListener('click', async () => {
-      const isStatic = location.hostname.endsWith("github.io") || location.protocol === "file:" || !token || token.startsWith("demo_token_");
-      if (isStatic) {
-        showDemoStats();
-        return;
-      }
-      loadBtn.disabled = true;
-      statsArea.textContent = '';
-      loading.style.display = 'block';
-
-      try {
-        const res = await fetch('/admin/stats', {
-          headers: {
-            'Authorization': 'Bearer ' + token
-          }
-        });
-
-        if (!res.ok) throw new Error('Помилка доступу');
-
-        const data = await res.json();
-
-        let formatted = '';
-        if (data.totalCommission !== undefined) {
-          formatted += `💰 Загальна комісія: ${data.totalCommission} монет\n`;
-        } else {
-          formatted = 'Статистика відсутня';
-        }
-
-        statsArea.textContent = formatted;
-      } catch (err) {
-        showDemoStats();
-      } finally {
-        loading.style.display = 'none';
-        loadBtn.disabled = false;
-      }
-    });
+    loadBtn.addEventListener('click', renderDashboard);
+    renderDashboard();
   </script>
 </body>
 </html>

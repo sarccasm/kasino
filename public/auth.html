@@ -158,25 +158,14 @@
           Немає акаунта?
           <a href="register.html">Зареєструватися</a>
         </div>
+        <div style="text-align:center;font-size:0.8rem;color:var(--text-muted);border-top:1px solid rgba(201,162,74,0.14);padding-top:10px;">
+          Демо-адмін: <b style="color:var(--text-secondary)">admin@p2p-casino.ua</b> / <b style="color:var(--text-secondary)">Admin1234</b>
+        </div>
       </form>
     </div>
   </div>
+  <script src="casino-engine.js"></script>
   <script>
-    function demoLogin(email) {
-      const savedUsers = JSON.parse(localStorage.getItem('demoUsers') || '[]');
-      const found = savedUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
-      const nickname = (found && found.nickname) || email.split('@')[0] || 'Гравець';
-      const role = email.toLowerCase().includes('admin') ? 'admin' : 'user';
-      localStorage.setItem('jwt', 'demo_token_' + Date.now());
-      localStorage.setItem('name', nickname);
-      localStorage.setItem('email', email);
-      localStorage.setItem('role', role);
-      if (localStorage.getItem('balance') === null) {
-        localStorage.setItem('balance', '1000');
-      }
-      return { nickname, role };
-    }
-
     async function submitAuth(e) {
       e.preventDefault();
       const email = document.getElementById('email').value.trim();
@@ -185,12 +174,17 @@
       msg.textContent = '';
 
       if (location.hostname.endsWith('github.io') || location.protocol === 'file:') {
-        const user = demoLogin(email);
-        msg.style.color = 'lightgreen';
-        msg.textContent = '✅ Успішний вхід (демо-режим)!';
-        setTimeout(() => {
-          window.location.href = user.role === 'admin' ? 'admin.html' : 'lobbi.html';
-        }, 600);
+        try {
+          const user = CasinoEngine.loginAccount(email, password);
+          msg.style.color = 'var(--status-win)';
+          msg.textContent = `✅ Вітаємо, ${user.nickname}!`;
+          setTimeout(() => {
+            window.location.href = user.role === 'admin' ? 'admin.html' : 'lobbi.html';
+          }, 600);
+        } catch (err) {
+          msg.style.color = 'var(--status-lose)';
+          msg.textContent = '❌ ' + err.message;
+        }
         return;
       }
 
@@ -202,15 +196,15 @@
         });
         if (!res.ok) {
           if (res.status === 404 || res.status === 405) {
-            const user = demoLogin(email);
-            msg.style.color = 'lightgreen';
-            msg.textContent = '✅ Успішний вхід (демо-режим)!';
+            const user = CasinoEngine.loginAccount(email, password);
+            msg.style.color = 'var(--status-win)';
+            msg.textContent = `✅ Вітаємо, ${user.nickname}!`;
             setTimeout(() => {
               window.location.href = user.role === 'admin' ? 'admin.html' : 'lobbi.html';
             }, 600);
             return;
           }
-          msg.style.color = 'crimson';
+          msg.style.color = 'var(--status-lose)';
           msg.textContent = await res.text();
           return;
         }
@@ -220,22 +214,27 @@
           localStorage.setItem('name', data.nickname);
           localStorage.setItem('email', email);
           localStorage.setItem('role', data.role);
-          msg.style.color = 'lightgreen';
+          if (typeof data.balance === 'number') {
+            CasinoEngine.setBalance(data.balance);
+          }
+          msg.style.color = 'var(--status-win)';
           msg.textContent = '✅ Успішний вхід!';
           setTimeout(() => {
             window.location.href = data.role === 'admin' ? 'admin.html' : 'lobbi.html';
-          }, 700);
-        } else {
-          msg.style.color = 'crimson';
-          msg.textContent = '❌ Не отримано токен.';
+          }, 650);
         }
       } catch {
-        const user = demoLogin(email);
-        msg.style.color = 'lightgreen';
-        msg.textContent = '✅ Успішний вхід (демо-режим)!';
-        setTimeout(() => {
-          window.location.href = user.role === 'admin' ? 'admin.html' : 'lobbi.html';
-        }, 600);
+        try {
+          const user = CasinoEngine.loginAccount(email, password);
+          msg.style.color = 'var(--status-win)';
+          msg.textContent = `✅ Вітаємо, ${user.nickname}!`;
+          setTimeout(() => {
+            window.location.href = user.role === 'admin' ? 'admin.html' : 'lobbi.html';
+          }, 600);
+        } catch (err) {
+          msg.style.color = 'var(--status-lose)';
+          msg.textContent = '❌ ' + err.message;
+        }
       }
     }
   </script>

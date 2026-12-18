@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="casino-engine.js"></script>
   <style>
     body {
       margin: 0;
@@ -25,37 +26,71 @@
     }
     #ui-container {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(18, 16, 23, 0.9);
-      backdrop-filter: blur(12px);
+      background: rgba(18, 16, 23, 0.92);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--gold-border);
-      padding: 18px 22px;
+      padding: 18px 20px;
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-elevated);
       text-align: center;
-      width: min(440px, calc(100vw - 24px));
+      width: min(490px, calc(100vw - 24px));
       z-index: 15;
     }
-    #ui-container input {
-      width: 100%;
-      max-width: 220px;
+    .mode-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       margin-bottom: 12px;
-      text-align: center;
     }
-    .dice-btns {
+    .mode-pill {
+      padding: 8px 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+    .mode-pill small {
+      font-size: 0.72rem;
+      color: var(--gold-main);
+    }
+    .mode-pill.active {
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-main) 100%);
+      color: var(--text-on-gold);
+      border-color: var(--gold-light);
+      box-shadow: 0 4px 14px rgba(201, 162, 74, 0.22);
+    }
+    .mode-pill.active small {
+      color: rgba(19, 15, 7, 0.85);
+    }
+    .dice-controls-row {
       display: flex;
       justify-content: center;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 10px;
     }
+    #betInput {
+      width: 130px;
+      text-align: center;
+      font-weight: 600;
+    }
     #result {
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 500;
       margin-top: 4px;
       color: var(--text-primary);
+      min-height: 1.4em;
     }
     #balanceText {
       font-size: 0.95rem;
@@ -82,24 +117,24 @@
     #sideResultBox.show { display: block; opacity: 1; }
     #historyBox {
       margin-top: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-secondary);
       text-align: left;
-      max-height: 130px;
+      max-height: 120px;
       overflow-y: auto;
     }
     @media (max-width: 520px) {
       #sideResultBox {
-        top: 72px;
+        top: 70px;
         right: 12px;
         left: 12px;
         text-align: center;
         font-size: 0.95rem;
-        padding: 9px 14px;
+        padding: 8px 14px;
       }
       #ui-container {
-        bottom: 12px;
-        padding: 14px 14px;
+        bottom: 10px;
+        padding: 14px 12px;
       }
     }
   </style>
@@ -109,243 +144,372 @@
     <span class="logo" onclick="window.location.href='lobbi.html'" style="cursor:pointer;">♦ P2P Казино</span>
     <button class="back-btn" onclick="window.location.href='lobbi.html'">← Назад до лобі</button>
   </header>
+
   <div id="ui-container">
-    <input type="number" id="betInput" placeholder="Ставка (10–1000)" min="10" max="1000" value="50" />
-    <div class="dice-btns">
+    <div class="mode-pills" id="modePills">
+      <button type="button" class="mode-pill" data-mode="under7">
+        <span>Менше 7 (2–6)</span>
+        <small>Виплата ×2.3</small>
+      </button>
+      <button type="button" class="mode-pill" data-mode="lucky7">
+        <span>Рівно 7</span>
+        <small>Виплата ×5.8</small>
+      </button>
+      <button type="button" class="mode-pill active" data-mode="over7">
+        <span>Більше 7 (8–12)</span>
+        <small>Виплата ×2.3</small>
+      </button>
+    </div>
+
+    <div class="dice-controls-row">
+      <input type="number" id="betInput" placeholder="Ставка (10–5000)" min="10" max="5000" value="50" />
       <button id="rollBtn">Кинути кубики</button>
       <button class="btn-outline" onclick="showHistory()">Історія</button>
     </div>
-    <div id="result">Очікування кидка (виграш від 7 очок)</div>
+
+    <div id="result">Оберіть прогноз суми двох кубиків та кидайте</div>
     <div id="balanceText">Баланс: <span id="balanceVal">...</span> ₴</div>
     <div id="historyBox"></div>
   </div>
-  <div id="sideResultBox">🎯 Значення: <span id="sideValue">...</span></div>
-  <audio id="rollSound" src="sounds/rolling.wav"></audio>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <script type="module">
-    // --- ЄДИНИЙ БАЛАНС ---
-    let balance = parseInt(localStorage.getItem("balance") || "1000");
-    const balanceVal = document.getElementById("balanceVal");
-    function updateBalanceDisplay() {
-      balanceVal.textContent = balance;
-      localStorage.setItem("balance", balance);
-    }
-    updateBalanceDisplay();
 
-    // --- THREE & CANNON ---
+  <div id="sideResultBox">Сума: <span id="sideValue">...</span></div>
+  <audio id="rollSound" src="sounds/rolling.wav"></audio>
+  <audio id="winSound" src="sounds/win.wav"></audio>
+  <audio id="loseSound" src="sounds/lose.wav"></audio>
+
+  <script type="module">
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
     import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js';
 
+    const MODES = {
+      under7: { label: "Менше 7", mult: 2.3, check: sum => sum < 7 },
+      lucky7: { label: "Рівно 7", mult: 5.8, check: sum => sum === 7 },
+      over7:  { label: "Більше 7", mult: 2.3, check: sum => sum > 7 }
+    };
+    let selectedMode = "over7";
+
+    document.querySelectorAll(".mode-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (rolling) return;
+        selectedMode = btn.dataset.mode;
+        document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    const balanceVal = document.getElementById("balanceVal");
+    function refreshBalance() {
+      balanceVal.textContent = CasinoEngine.getBalance();
+    }
+    refreshBalance();
+
+    // --- THREE & CANNON SETUP ---
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b0b0f);
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(5, 6, 7);
-    camera.lookAt(0, 0, 0);
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 7.5, 6.8);
+    camera.lookAt(0, 0, 0.4);
+
     const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
     document.body.appendChild(renderer.domElement);
+
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-    scene.add(ambientLight);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-    dirLight.position.set(5, 10, 7);
+    scene.add(new THREE.AmbientLight(0xfff5e4, 0.72));
+    const dirLight = new THREE.DirectionalLight(0xffe6b3, 1.05);
+    dirLight.position.set(4, 10, 5);
+    dirLight.castShadow = true;
     scene.add(dirLight);
 
-    const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
+    const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -18, 0) });
     world.broadphase = new CANNON.NaiveBroadphase();
-    world.solver.iterations = 20;
+    world.solver.iterations = 24;
+
+    const dicePhysMat = new CANNON.Material("dice");
+    const feltPhysMat = new CANNON.Material("felt");
+    world.addContactMaterial(new CANNON.ContactMaterial(dicePhysMat, feltPhysMat, {
+      friction: 0.45,
+      restitution: 0.35
+    }));
+    world.addContactMaterial(new CANNON.ContactMaterial(dicePhysMat, dicePhysMat, {
+      friction: 0.3,
+      restitution: 0.5
+    }));
 
     const groundBody = new CANNON.Body({
       type: CANNON.Body.STATIC,
-      shape: new CANNON.Box(new CANNON.Vec3(3, 0.1, 3)),
-      position: new CANNON.Vec3(0, -0.05, 0)
+      material: feltPhysMat,
+      shape: new CANNON.Box(new CANNON.Vec3(3.2, 0.2, 3.2)),
+      position: new CANNON.Vec3(0, -0.2, 0)
     });
     world.addBody(groundBody);
 
-    const groundGeo = new THREE.BoxGeometry(6, 0.2, 6);
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x0f3d2e, roughness: 0.75 });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.position.y = -0.1;
+    const ground = new THREE.Mesh(
+      new THREE.BoxGeometry(6.4, 0.4, 6.4),
+      new THREE.MeshStandardMaterial({ color: 0x0f3d2e, roughness: 0.82 })
+    );
+    ground.position.y = -0.2;
+    ground.receiveShadow = true;
     scene.add(ground);
 
-    function createTextTexture(text) {
+    // Subtle gold rim around the table
+    const rimGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(6.42, 0.42, 6.42));
+    const rim = new THREE.LineSegments(rimGeo, new THREE.LineBasicMaterial({ color: 0xc9a24a }));
+    rim.position.y = -0.2;
+    scene.add(rim);
+
+    // Realistic casino pip dice face textures (opposite faces sum to 7)
+    function createPipTexture(pips) {
       const size = 256;
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = size;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#15121a';
+
+      ctx.fillStyle = '#17141d';
       ctx.fillRect(0, 0, size, size);
       ctx.strokeStyle = '#c9a24a';
       ctx.lineWidth = 10;
       ctx.strokeRect(8, 8, size - 16, size - 16);
-      ctx.fillStyle = '#e0b86a';
-      ctx.font = 'bold 136px Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, size / 2, size / 2);
+
+      const pos = {
+        TL: [68, 68], TC: [128, 68], TR: [188, 68],
+        ML: [68, 128], MC: [128, 128], MR: [188, 128],
+        BL: [68, 188], BC: [128, 188], BR: [188, 188]
+      };
+      const layouts = {
+        1: ['MC'],
+        2: ['TL', 'BR'],
+        3: ['TL', 'MC', 'BR'],
+        4: ['TL', 'TR', 'BL', 'BR'],
+        5: ['TL', 'TR', 'MC', 'BL', 'BR'],
+        6: ['TL', 'TR', 'ML', 'MR', 'BL', 'BR']
+      };
+
+      ctx.fillStyle = pips === 1 ? '#e0b86a' : '#f3ecdc';
+      layouts[pips].forEach(k => {
+        const [x, y] = pos[k];
+        ctx.beginPath();
+        ctx.arc(x, y, pips === 1 ? 26 : 20, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
       return new THREE.CanvasTexture(canvas);
     }
 
-    const diceMaterials = [
-      new THREE.MeshStandardMaterial({ map: createTextTexture('4') }),
-      new THREE.MeshStandardMaterial({ map: createTextTexture('5') }),
-      new THREE.MeshStandardMaterial({ map: createTextTexture('2') }),
-      new THREE.MeshStandardMaterial({ map: createTextTexture('6') }),
-      new THREE.MeshStandardMaterial({ map: createTextTexture('1') }),
-      new THREE.MeshStandardMaterial({ map: createTextTexture('3') })
-    ];
+    // Order: +X (3), -X (4), +Y (1), -Y (6), +Z (2), -Z (5) -> opposite faces sum to 7!
+    const faceToNumber = [3, 4, 1, 6, 2, 5];
+    const diceMaterials = faceToNumber.map(
+      n => new THREE.MeshStandardMaterial({ map: createPipTexture(n), roughness: 0.35, metalness: 0.15 })
+    );
 
     function createDie(x) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), diceMaterials);
-      mesh.position.set(x, 0.6, 0);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), diceMaterials);
+      mesh.castShadow = true;
+      mesh.position.set(x, 0.5, 0);
       scene.add(mesh);
+
       const body = new CANNON.Body({
-        mass: 1,
-        shape: new CANNON.Box(new CANNON.Vec3(0.5, 0.5, 0.5)),
-        position: new CANNON.Vec3(x, 0.6, 0),
-        linearDamping: 0.4,
-        angularDamping: 0.4
+        mass: 1.2,
+        material: dicePhysMat,
+        shape: new CANNON.Box(new CANNON.Vec3(0.475, 0.475, 0.475)),
+        position: new CANNON.Vec3(x, 0.5, 0),
+        linearDamping: 0.25,
+        angularDamping: 0.25
       });
-      body.allowSleep = true;
-      body.sleepSpeedLimit = 0.1;
-      body.sleepTimeLimit = 1;
-      body.sleep();
       world.addBody(body);
       return { mesh, body };
     }
 
-    const die1 = createDie(-0.4);
-    const die2 = createDie(0.4);
+    const die1 = createDie(-0.85);
+    const die2 = createDie(0.85);
 
+    // Invisible containment walls
     [
-      { x: -3.05, y: 1, z: 0, sx: 0.1, sy: 2, sz: 6 },
-      { x: 3.05, y: 1, z: 0, sx: 0.1, sy: 2, sz: 6 },
-      { x: 0, y: 1, z: -3.05, sx: 6, sy: 2, sz: 0.1 },
-      { x: 0, y: 1, z: 3.05, sx: 6, sy: 2, sz: 0.1 }
+      { x: -3.15, y: 2, z: 0, sx: 0.2, sy: 5, sz: 6.4 },
+      { x: 3.15, y: 2, z: 0, sx: 0.2, sy: 5, sz: 6.4 },
+      { x: 0, y: 2, z: -3.15, sx: 6.4, sy: 5, sz: 0.2 },
+      { x: 0, y: 2, z: 3.15, sx: 6.4, sy: 5, sz: 0.2 }
     ].forEach(({ x, y, z, sx, sy, sz }) => {
-      const wall = new CANNON.Body({ mass: 0 });
+      const wall = new CANNON.Body({ mass: 0, material: feltPhysMat });
       wall.addShape(new CANNON.Box(new CANNON.Vec3(sx / 2, sy / 2, sz / 2)));
       wall.position.set(x, y, z);
       world.addBody(wall);
     });
 
+    const faceNormals = [
+      new THREE.Vector3(1, 0, 0),
+      new THREE.Vector3(-1, 0, 0),
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(0, -1, 0),
+      new THREE.Vector3(0, 0, 1),
+      new THREE.Vector3(0, 0, -1)
+    ];
+    const upVec = new THREE.Vector3(0, 1, 0);
+
+    function getTopFace(mesh) {
+      let bestDot = -1, idx = 0;
+      for (let i = 0; i < 6; i++) {
+        const normal = faceNormals[i].clone().applyQuaternion(mesh.quaternion);
+        const dot = normal.dot(upVec);
+        if (dot > bestDot) {
+          bestDot = dot;
+          idx = i;
+        }
+      }
+      return faceToNumber[idx];
+    }
+
+    let rolling = false;
+    let currentRollBet = 0;
+    let rollStartTime = 0;
+
     const clock = new THREE.Clock();
-    function updatePhysics() {
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      world.step(1 / 60, dt, 3);
+
       [die1, die2].forEach(die => {
         die.mesh.position.copy(die.body.position);
         die.mesh.quaternion.copy(die.body.quaternion);
       });
-    }
-    function animate() {
-      requestAnimationFrame(animate);
-      world.step(1 / 60, clock.getDelta());
-      updatePhysics();
+
+      if (rolling) {
+        const elapsed = performance.now() - rollStartTime;
+        const speed =
+          die1.body.velocity.length() +
+          die2.body.velocity.length() +
+          die1.body.angularVelocity.length() +
+          die2.body.angularVelocity.length();
+
+        if ((elapsed > 900 && speed < 0.18) || elapsed > 4500) {
+          finishRoll();
+        }
+      }
+
       renderer.render(scene, camera);
     }
     animate();
 
-    function animateRoll(bet) {
-      document.getElementById("result").textContent = "Кидок...";
-      document.getElementById("sideResultBox").classList.remove("show");
-      document.getElementById("rollSound").currentTime = 0;
-      document.getElementById("rollSound").play();
+    async function finishRoll() {
+      if (!rolling) return;
+      rolling = false;
 
-      [die1, die2].forEach((die, i) => {
-        const offset = i === 0 ? -0.4 : 0.4;
-        die.body.wakeUp();
-        die.body.velocity.setZero();
-        die.body.angularVelocity.setZero();
-        die.body.position.set(offset, 5, 0);
-        die.body.angularVelocity.set(
-          (Math.random() - 0.5) * 30,
-          (Math.random() - 0.5) * 30,
-          (Math.random() - 0.5) * 30
-        );
-      });
+      const res1 = getTopFace(die1.mesh);
+      const res2 = getTopFace(die2.mesh);
+      const total = res1 + res2;
+      const modeObj = MODES[selectedMode];
+      const win = modeObj.check(total);
 
-      setTimeout(() => {
-        const up = new THREE.Vector3(0, 1, 0);
-        const faceNormals = [
-          new THREE.Vector3(1, 0, 0),
-          new THREE.Vector3(-1, 0, 0),
-          new THREE.Vector3(0, 1, 0),
-          new THREE.Vector3(0, -1, 0),
-          new THREE.Vector3(0, 0, 1),
-          new THREE.Vector3(0, 0, -1)
-        ];
-        const faceToNumber = [4, 5, 2, 6, 1, 3];
-        const getTopFace = (mesh) => {
-          let bestDot = -1, resultFaceIndex = 0;
-          for (let i = 0; i < 6; i++) {
-            const normal = faceNormals[i].clone().applyQuaternion(mesh.quaternion);
-            const dot = normal.dot(up);
-            if (dot > bestDot) {
-              bestDot = dot;
-              resultFaceIndex = i;
-            }
-          }
-          return faceToNumber[resultFaceIndex];
-        };
-        const res1 = getTopFace(die1.mesh);
-        const res2 = getTopFace(die2.mesh);
-        const total = res1 + res2;
-        const win = total >= 7;
-        document.getElementById("sideValue").textContent = `${res1} + ${res2} = ${total}`;
-        document.getElementById("sideResultBox").classList.add("show");
+      document.getElementById("sideValue").textContent = `${res1} + ${res2} = ${total}`;
+      document.getElementById("sideResultBox").classList.add("show");
 
-        if (win) {
-          const reward = bet * 2;
-          balance += reward;
-          document.getElementById("result").textContent = `🎉 Ви виграли ${reward} 💰!`;
-        } else {
-          document.getElementById("result").textContent = `😞 Ви програли ${bet} 💰.`;
-        }
-        updateBalanceDisplay();
-        saveToHistory({ dice1: res1, dice2: res2, total, bet, win });
-        die1.body.sleep();
-        die2.body.sleep();
-      }, 4000);
+      let payout = 0;
+      if (win) {
+        payout = Math.floor(currentRollBet * modeObj.mult);
+        await CasinoEngine.adjustBalance(payout, {
+          type: "win",
+          game: "Дуель у кубиках",
+          note: `${modeObj.label}: випало ${res1}+${res2}=${total}`
+        });
+        document.getElementById("result").innerHTML =
+          `Випало <b>${res1} + ${res2} = ${total}</b> — виграш <span style="color:var(--status-win)">+${payout} ₴</span>!`;
+        CasinoEngine.playSound("winSound");
+      } else {
+        document.getElementById("result").innerHTML =
+          `Випало <b>${res1} + ${res2} = ${total}</b> (${modeObj.label} не зіграло, -${currentRollBet} ₴)`;
+        CasinoEngine.playSound("loseSound");
+      }
+
+      refreshBalance();
+      saveToHistory({ dice1: res1, dice2: res2, total, mode: modeObj.label, bet: currentRollBet, payout, win });
+      document.getElementById("rollBtn").disabled = false;
     }
 
-    document.getElementById("rollBtn").addEventListener("click", () => {
-      const bet = parseInt(document.getElementById("betInput").value);
-      if (isNaN(bet) || bet < 10 || bet > 1000) {
-        document.getElementById("result").textContent = "❌ Введіть ставку від 10 до 1000!";
+    document.getElementById("rollBtn").addEventListener("click", async () => {
+      if (rolling) return;
+      const bet = parseInt(document.getElementById("betInput").value, 10);
+      const balance = CasinoEngine.getBalance();
+
+      if (isNaN(bet) || bet < 10 || bet > 5000) {
+        document.getElementById("result").innerHTML = `<span style="color:var(--status-lose)">Введіть ставку від 10 до 5 000 ₴</span>`;
         return;
       }
       if (bet > balance) {
-        document.getElementById("result").textContent = "❌ Недостатньо балансу!";
+        document.getElementById("result").innerHTML = `<span style="color:var(--status-lose)">Недостатньо коштів на балансі!</span>`;
         return;
       }
-      balance -= bet;
-      updateBalanceDisplay();
-      animateRoll(bet);
+
+      document.getElementById("rollBtn").disabled = true;
+      currentRollBet = bet;
+
+      await CasinoEngine.adjustBalance(-bet, {
+        type: "bet",
+        game: "Дуель у кубиках",
+        note: `Ставка на «${MODES[selectedMode].label}»`
+      });
+      refreshBalance();
+
+      document.getElementById("result").textContent = "Кубики котяться по сукну...";
+      document.getElementById("sideResultBox").classList.remove("show");
+      CasinoEngine.playSound("rollSound");
+
+      // Launch dice with randomized orientation, linear throw impulse, and spin
+      [die1, die2].forEach((die, i) => {
+        const startX = (i === 0 ? -0.9 : 0.9) + (Math.random() - 0.5) * 0.4;
+        const startZ = 1.6 + (Math.random() - 0.5) * 0.3;
+        die.body.wakeUp();
+        die.body.position.set(startX, 3.6 + i * 0.35, startZ);
+        die.body.quaternion.setFromEuler(
+          Math.random() * Math.PI * 2,
+          Math.random() * Math.PI * 2,
+          Math.random() * Math.PI * 2
+        );
+        die.body.velocity.set(
+          (Math.random() - 0.5) * 4.5,
+          -2.5,
+          -4.2 - Math.random() * 2.2
+        );
+        die.body.angularVelocity.set(
+          (Math.random() - 0.5) * 26,
+          (Math.random() - 0.5) * 26,
+          (Math.random() - 0.5) * 26
+        );
+      });
+
+      rollStartTime = performance.now();
+      rolling = true;
     });
 
     function saveToHistory(entry) {
-      const history = JSON.parse(localStorage.getItem("diceHistory")) || [];
+      const history = JSON.parse(localStorage.getItem("diceHistory") || "[]");
       history.unshift(entry);
-      if (history.length > 10) history.pop();
+      if (history.length > 12) history.pop();
       localStorage.setItem("diceHistory", JSON.stringify(history));
     }
 
     function showHistory() {
       const box = document.getElementById("historyBox");
-      const history = JSON.parse(localStorage.getItem("diceHistory")) || [];
-      if (history.length === 0) {
-        box.innerHTML = "<i>Історія порожня.</i>";
+      if (box.innerHTML.trim()) {
+        box.innerHTML = "";
         return;
       }
-      box.innerHTML = "<b>Останні кидки:</b><ul style='padding-left: 20px;'>";
-      history.forEach(h => {
-        box.innerHTML += `<li>🎲 ${h.dice1} + ${h.dice2} = ${h.total} | 💰 ${h.bet} | ${h.win ? "✅ Виграш" : "❌ Програш"}</li>`;
-      });
-      box.innerHTML += "</ul>";
+      const history = JSON.parse(localStorage.getItem("diceHistory") || "[]");
+      if (history.length === 0) {
+        box.innerHTML = "<i>Історія кидків поки порожня.</i>";
+        return;
+      }
+      box.innerHTML = "<b>Останні кидки:</b><ul style='padding-left: 18px; margin: 6px 0 0;'>" +
+        history.map(h =>
+          `<li>🎲 ${h.dice1}+${h.dice2}=${h.total} (${h.mode || "7+"}) | ${h.win ? `<span style="color:var(--status-win)">+${h.payout || h.bet * 2} ₴</span>` : `<span style="color:var(--status-lose)">-${h.bet} ₴</span>`}</li>`
+        ).join("") +
+        "</ul>";
     }
     window.showHistory = showHistory;
   </script>
