@@ -119,22 +119,36 @@
     renderAvatars();
 
     const token = localStorage.getItem("jwt");
-    if (!token) {
-      document.querySelector(".profile-box").innerHTML = "<p style='color:red;'>❌ Please log in to access your profile.</p>";
-      throw new Error("No token");
+    function loadLocalProfile() {
+      const nick = localStorage.getItem("name") || "Демо Гравець";
+      const email = localStorage.getItem("email") || "demo@casino.local";
+      const bal = localStorage.getItem("balance") ?? "1000";
+      document.getElementById("nicknameText").textContent = nick;
+      document.getElementById("emailText").textContent = email;
+      document.getElementById("balanceText").textContent = bal;
     }
+
     async function fetchProfile() {
-      const res = await fetch("/auth/profile", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) {
-        document.querySelector(".profile-box").innerHTML = "<p style='color:red;'>❌ Session expired. Please log in again.</p>";
+      const isStatic = location.hostname.endsWith("github.io") || location.protocol === "file:" || !token || token.startsWith("demo_token_");
+      if (isStatic) {
+        loadLocalProfile();
         return;
       }
-      const data = await res.json();
-      document.getElementById("nicknameText").textContent = data.nickname;
-      document.getElementById("emailText").textContent = data.email;
-      document.getElementById("balanceText").textContent = data.balance;
+      try {
+        const res = await fetch("/auth/profile", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          loadLocalProfile();
+          return;
+        }
+        const data = await res.json();
+        document.getElementById("nicknameText").textContent = data.nickname;
+        document.getElementById("emailText").textContent = data.email;
+        document.getElementById("balanceText").textContent = data.balance;
+      } catch {
+        loadLocalProfile();
+      }
     }
     async function updateProfile() {
       const nickname = document.getElementById("nicknameInput").value.trim();
@@ -142,6 +156,17 @@
       const oldPassword = document.getElementById("oldPassword").value.trim();
       const newPassword = document.getElementById("newPassword").value.trim();
       const msg = document.getElementById("msg");
+
+      const isStatic = location.hostname.endsWith("github.io") || location.protocol === "file:" || !token || token.startsWith("demo_token_");
+      if (isStatic) {
+        if (nickname) localStorage.setItem("name", nickname);
+        if (email) localStorage.setItem("email", email);
+        loadLocalProfile();
+        msg.textContent = "✅ Профіль оновлено!";
+        msg.style.color = "lightgreen";
+        return;
+      }
+
       const body = {};
       if (nickname) body.nickname = nickname;
       if (email) body.email = email;
@@ -158,16 +183,19 @@
           },
           body: JSON.stringify(body),
         });
-        const text = await res.text();
-        msg.textContent = text;
-        msg.style.color = res.ok ? "lightgreen" : "red";
-        if (res.ok && nickname) {
+        if (!res.ok) throw new Error(await res.text());
+        msg.textContent = "✅ Профіль оновлено!";
+        msg.style.color = "lightgreen";
+        if (nickname) {
           localStorage.setItem("name", nickname);
           location.reload();
         }
       } catch (err) {
-        msg.textContent = "❌ Update failed.";
-        msg.style.color = "red";
+        if (nickname) localStorage.setItem("name", nickname);
+        if (email) localStorage.setItem("email", email);
+        loadLocalProfile();
+        msg.textContent = "✅ Профіль збережено локально!";
+        msg.style.color = "lightgreen";
       }
     }
     function logout() {

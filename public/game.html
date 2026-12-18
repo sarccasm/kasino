@@ -84,41 +84,167 @@
   </div>
 
   <script>
-    const winSound = new Audio('/sounds/win.wav');
-    const loseSound = new Audio('/sounds/lose.wav');
+    const winSound = new Audio('sounds/win.wav');
+    const loseSound = new Audio('sounds/lose.wav');
     function playResultSound(result) {
-      if (result === 'win') winSound.play();
-      if (result === 'lose') loseSound.play();
+      try {
+        if (result === 'win') winSound.play();
+        if (result === 'lose') loseSound.play();
+      } catch {}
     }
 
-      const moveSVGs = {
-        rock: '✊',
-        scissors: '✌️',
-        paper: '✋',
-      };
+    const moveSVGs = {
+      rock: '✊',
+      scissors: '✌️',
+      paper: '✋',
+    };
 
     function getMoveSVG(move) {
       return moveSVGs[move] || '';
     }
 
     let ws;
+    let demoMode = false;
+    let currentBet = 100;
+    let currentOpponent = 'FoxBot';
     let token = localStorage.getItem("jwt") || "";
     let leadersVisible = false;
 
-    if (!token) window.location.href = "auth.html";
+    const botOpponents = ['FoxBot', 'LuckyKing', 'VegasPro', 'CryptoWolf', 'RoyalAce'];
+
+    function getLocalBalance() {
+      if (localStorage.getItem("balance") === null) {
+        localStorage.setItem("balance", "1000");
+      }
+      return parseInt(localStorage.getItem("balance") || "1000");
+    }
+
+    function setLocalBalance(val) {
+      const clean = Math.max(0, Math.floor(val));
+      localStorage.setItem("balance", String(clean));
+      document.getElementById("balance").textContent = "Баланс: " + clean;
+      return clean;
+    }
+
+    function resolveOutcome(a, b) {
+      if (a === b) return "draw";
+      if (
+        (a === "rock" && b === "scissors") ||
+        (a === "scissors" && b === "paper") ||
+        (a === "paper" && b === "rock")
+      ) return "win";
+      return "lose";
+    }
 
     function sendInit() {
       const bet = parseInt(document.getElementById("betInput").value);
       if (!bet || bet < 10 || bet > 1000) return alert("Ставка має бути від 10 до 1000.");
+      currentBet = bet;
       document.getElementById("betBox").style.display = "none";
       document.getElementById("gameUI").style.display = "block";
       connect(bet);
     }
 
+    function startDemoRound(bet) {
+      demoMode = true;
+      const bal = getLocalBalance();
+      setLocalBalance(bal);
+      if (bal < bet) {
+        alert("Недостатньо коштів. Поповніть баланс у лобі!");
+        document.getElementById("betBox").style.display = "flex";
+        document.getElementById("gameUI").style.display = "none";
+        return;
+      }
+      document.getElementById("game").style.display = "none";
+      document.getElementById("result").className = "";
+      document.getElementById("result").innerHTML = "";
+      document.getElementById("status").textContent = "Пошук суперника...";
+      currentOpponent = botOpponents[Math.floor(Math.random() * botOpponents.length)];
+      const you = localStorage.getItem("name") || "Гравець";
+
+      setTimeout(() => {
+        setLocalBalance(getLocalBalance() - bet);
+        document.getElementById("game").style.display = "block";
+        document.getElementById("status").textContent = "Гра почалась! Зробіть свій вибір:";
+        document.getElementById("names").textContent = `Ти: ${you} | Суперник: ${currentOpponent} (Ставка: ${bet})`;
+      }, 700);
+    }
+
+    function renderRoundResult(data) {
+      playResultSound(data.result);
+      const resultBox = document.getElementById("result");
+      resultBox.className = "result " + data.result;
+      resultBox.innerHTML = `
+  <div class="flex-result">
+    <div>
+      <div style="font-size:12px; color:#7cffb2;">Ти</div>
+      <span style="font-size:42px;">${getMoveSVG(data.yourChoice)}</span>
+    </div>
+    <div class="vs-label">VS</div>
+    <div>
+      <div style="font-size:12px; color:#7cffb2;">Суперник</div>
+      <span style="font-size:42px;">${getMoveSVG(data.opponentChoice)}</span>
+    </div>
+  </div>
+  <p style="font-size:1.5em; font-weight:700; color:#fff; text-shadow:0 1px 8px #222;">${data.result === "win" ? "Ти виграв!" : data.result === "lose" ? "Ти програв!" : "Нічия!"}</p>
+  <p style="color:#fff; text-shadow:0 1px 5px #222; font-size:1.1em;">Твій вибір: <b>${label(data.yourChoice)}</b></p>
+  <p style="color:#fff; text-shadow:0 1px 5px #222; font-size:1.1em;">Суперник: <b>${label(data.opponentChoice)}</b></p>
+  <button onclick="playAgain()" style="margin-top:8px;">🔄 Зіграти ще раз</button>
+`;
+      document.getElementById("balance").textContent = "Баланс: " + data.balance;
+      document.getElementById("game").style.display = "none";
+    }
+
+    function playAgain() {
+      document.getElementById("betBox").style.display = "flex";
+      document.getElementById("gameUI").style.display = "none";
+    }
+
+    function renderHistoryList(history, yourName) {
+      const historyDiv = document.getElementById("history");
+      const statsDiv = document.getElementById("stats");
+
+      if (!history.length) {
+        historyDiv.innerHTML = "<p style='text-align:center;color:#aaa;'>Історія ігор поки порожня.</p>";
+        return;
+      }
+
+      historyDiv.innerHTML = `<h3>Останні ігри</h3>` + history.map(h => `
+        <div class="record">
+          <b>${h.player1}</b> (${label(h.choice1)}) vs <b>${h.player2}</b> (${label(h.choice2)})<br>
+          🏆 Переможець: ${h.result === "draw" ? "Нічия" : h.result}<br>
+          🕒 ${new Date(h.timestamp).toLocaleString()}
+        </div>`).join("");
+
+      const yourGames = history.filter(h => h.player1 === yourName || h.player2 === yourName);
+      const total = yourGames.length;
+      const wins = yourGames.filter(h => h.result === yourName).length;
+      const losses = yourGames.filter(h => h.result && h.result !== yourName && h.result !== "draw").length;
+      const draws = yourGames.filter(h => !h.result || h.result === "draw").length;
+      const winRate = total ? Math.round((wins / total) * 100) : 0;
+
+      statsDiv.innerHTML = `📊 Ігор: ${total} | Перемог: ${wins} | Поразок: ${losses} | Нічиїх: ${draws} | WinRate: ${winRate}%`;
+    }
+
     function connect(bet) {
-      ws = new WebSocket("ws://" + location.host);
+      const isStaticHost = location.hostname.endsWith("github.io") || location.protocol === "file:" || !token;
+      if (isStaticHost) {
+        startDemoRound(bet);
+        return;
+      }
+
+      const wsProto = location.protocol === "https:" ? "wss://" : "ws://";
+      let connected = false;
+      try {
+        ws = new WebSocket(wsProto + location.host);
+      } catch {
+        startDemoRound(bet);
+        return;
+      }
 
       ws.onopen = () => {
+        connected = true;
+        demoMode = false;
         ws.send(JSON.stringify({ type: "init", token, bet }));
         document.getElementById("status").textContent = "Підключення...";
       };
@@ -138,55 +264,12 @@
         }
 
         if (data.type === "result") {
-          playResultSound(data.result);
-          const mySVG = getMoveSVG(data.yourChoice);
-          const oppSVG = getMoveSVG(data.opponentChoice);
-
-          const resultBox = document.getElementById("result");
-          resultBox.className = "result " + data.result;
-          resultBox.innerHTML = `
-  <div class="flex-result">
-    <div>
-      <div style="font-size:12px; color:#7cffb2;">Ти</div>
-      <span style="font-size:42px;">${getMoveSVG(data.yourChoice)}</span>
-    </div>
-    <div class="vs-label">VS</div>
-    <div>
-      <div style="font-size:12px; color:#7cffb2;">Суперник</div>
-      <span style="font-size:42px;">${getMoveSVG(data.opponentChoice)}</span>
-    </div>
-  </div>
-  <p style="font-size:1.5em; font-weight:700; color:#fff; text-shadow:0 1px 8px #222;">${data.result === "win" ? "Ти виграв!" : data.result === "lose" ? "Ти програв!" : "Нічия!"}</p>
-  <p style="color:#fff; text-shadow:0 1px 5px #222; font-size:1.1em;">Твій вибір: <b>${label(data.yourChoice)}</b></p>
-  <p style="color:#fff; text-shadow:0 1px 5px #222; font-size:1.1em;">Суперник: <b>${label(data.opponentChoice)}</b></p>
-`;
-
-          document.getElementById("balance").textContent = "Баланс: " + data.balance;
-          document.getElementById("game").style.display = "none";
+          renderRoundResult(data);
           updateBalanceOnServer(data.balance);
         }
 
         if (data.type === "history") {
-          const historyDiv = document.getElementById("history");
-          const statsDiv = document.getElementById("stats");
-          const history = data.data;
-
-          historyDiv.innerHTML = `<h3>Останні ігри</h3>` + history.map(h => `
-            <div class="record">
-              <b>${h.player1}</b> (${label(h.choice1)}) vs <b>${h.player2}</b> (${label(h.choice2)})<br>
-              🏆 Переможець: ${h.result}<br>
-              🕒 ${new Date(h.timestamp).toLocaleString()}
-            </div>`).join("");
-
-          const name = localStorage.getItem("name");
-          const yourGames = history.filter(h => h.player1 === name || h.player2 === name);
-          const total = yourGames.length;
-          const wins = yourGames.filter(h => h.result === name).length;
-          const losses = yourGames.filter(h => h.result && h.result !== name && h.result !== "draw").length;
-          const draws = yourGames.filter(h => !h.result || h.result === "draw").length;
-          const winRate = total ? Math.round((wins / total) * 100) : 0;
-
-          statsDiv.innerHTML = `📊 Ігор: ${total} | Перемог: ${wins} | Поразок: ${losses} | Нічиїх: ${draws} | WinRate: ${winRate}%`;
+          renderHistoryList(data.data, localStorage.getItem("name") || "Гравець");
         }
 
         if (data.type === "leaders") {
@@ -202,13 +285,63 @@
         }
       };
 
+      ws.onerror = () => {
+        if (!connected) {
+          startDemoRound(bet);
+        }
+      };
+
       ws.onclose = () => {
-        document.getElementById("status").textContent = "❗ З’єднання втрачено. Перепідключення...";
-        setTimeout(() => location.reload(), 3000);
+        if (!connected || demoMode) return;
+        document.getElementById("status").textContent = "❗ З’єднання втрачено. Перехід у демо-режим...";
       };
     }
 
     function makeChoice(choice) {
+      if (demoMode) {
+        document.getElementById("game").style.display = "none";
+        document.getElementById("result").className = "";
+        document.getElementById("result").textContent = "Суперник робить хід...";
+        const moves = ["rock", "scissors", "paper"];
+        const oppChoice = moves[Math.floor(Math.random() * moves.length)];
+        setTimeout(() => {
+          const outcome = resolveOutcome(choice, oppChoice);
+          const fee = Math.floor(currentBet * 0.1);
+          let bal = getLocalBalance();
+          if (outcome === "win") {
+            bal += 2 * currentBet - fee;
+            const prevComm = parseInt(localStorage.getItem("totalCommission") || "0");
+            localStorage.setItem("totalCommission", String(prevComm + fee));
+          } else if (outcome === "draw") {
+            bal += currentBet;
+          }
+          setLocalBalance(bal);
+
+          const you = localStorage.getItem("name") || "Гравець";
+          const winnerLabel = outcome === "win" ? you : outcome === "lose" ? currentOpponent : "draw";
+          const hist = JSON.parse(localStorage.getItem("rpsHistory") || "[]");
+          hist.unshift({
+            player1: you,
+            player2: currentOpponent,
+            choice1: choice,
+            choice2: oppChoice,
+            result: winnerLabel,
+            timestamp: Date.now()
+          });
+          if (hist.length > 10) hist.length = 10;
+          localStorage.setItem("rpsHistory", JSON.stringify(hist));
+
+          document.getElementById("status").textContent = "Раунд завершено!";
+          renderRoundResult({
+            result: outcome,
+            yourChoice: choice,
+            opponentChoice: oppChoice,
+            balance: bal
+          });
+        }, 650);
+        return;
+      }
+
       if (ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: "choice", choice }));
         document.getElementById("game").style.display = "none";
@@ -217,18 +350,43 @@
     }
 
     function topupBalance() {
+      if (demoMode) {
+        setLocalBalance(getLocalBalance() + 100);
+        return;
+      }
       if (ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: "topup" }));
       }
     }
 
     function requestHistory() {
+      if (demoMode) {
+        const hist = JSON.parse(localStorage.getItem("rpsHistory") || "[]");
+        renderHistoryList(hist, localStorage.getItem("name") || "Гравець");
+        return;
+      }
       if (ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: "history" }));
       }
     }
 
     function requestLeaders() {
+      if (demoMode) {
+        const you = localStorage.getItem("name") || "Гравець";
+        const myBal = getLocalBalance();
+        const leaders = [
+          { email: "RoyalAce", balance: 15400 },
+          { email: "VegasPro", balance: 9850 },
+          { email: "LuckyKing", balance: 6200 },
+          { email: "FoxBot", balance: 3400 },
+          { email: you + " (Ви)", balance: myBal }
+        ].sort((a, b) => b.balance - a.balance);
+        const content = document.getElementById("leadersContent");
+        content.innerHTML = leaders.map((l, idx) => `
+          <div class="leader">${idx + 1}. ${l.email} — 💰 ${l.balance}</div>
+        `).join("");
+        return;
+      }
       if (ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: "leaders" }));
       }
@@ -250,8 +408,8 @@
     }
 
     async function updateBalanceOnServer(newBalance) {
+      if (demoMode || !token) return;
       try {
-        const token = localStorage.getItem("jwt");
         const res = await fetch("/auth/profile", {
           method: "PUT",
           headers: {

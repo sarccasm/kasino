@@ -257,9 +257,19 @@
       }
       if (!valid) return;
 
+      const nickname = email.value.split("@")[0] || "Гравець";
+      const savedUsers = JSON.parse(localStorage.getItem("demoUsers") || "[]");
+      savedUsers.push({ email: email.value.trim(), nickname, phone: phone.value });
+      localStorage.setItem("demoUsers", JSON.stringify(savedUsers));
+      localStorage.setItem("name", nickname);
+      localStorage.setItem("email", email.value.trim());
+      if (localStorage.getItem("balance") === null) {
+        localStorage.setItem("balance", "1000");
+      }
+
       document.getElementById("msg").style.color = "#67f37e";
-      document.getElementById("msg").textContent = "Успішна реєстрація (імітація)";
-      setTimeout(() => window.location.href = "auth.html", 1300);
+      document.getElementById("msg").textContent = "✅ Успішна реєстрація!";
+      setTimeout(() => window.location.href = "auth.html", 1100);
     }
   </script>
 </body>

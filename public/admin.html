@@ -68,7 +68,10 @@
 </head>
 <body>
   <h1>🎰 Адмін Панель Казино</h1>
-  <button id="loadStatsBtn">Завантажити статистику</button>
+  <div>
+    <button id="loadStatsBtn">Завантажити статистику</button>
+    <button onclick="window.location.href='lobbi.html'" style="margin-left:10px;background:#444;color:#fff;box-shadow:none;">⬅️ До лобі</button>
+  </div>
   <div id="loading">Завантаження...</div>
   <div class="stats" id="statsArea">Тут з’явиться статистика...</div>
 
@@ -78,9 +81,20 @@
     const statsArea = document.getElementById('statsArea');
     const loading = document.getElementById('loading');
 
+    function showDemoStats() {
+      const comm = parseInt(localStorage.getItem("totalCommission") || "240");
+      const rpsCount = JSON.parse(localStorage.getItem("rpsHistory") || "[]").length;
+      const coinCount = JSON.parse(localStorage.getItem("coinflipHistory") || "[]").length;
+      const diceCount = JSON.parse(localStorage.getItem("diceHistory") || "[]").length;
+      statsArea.textContent =
+        `💰 Загальна комісія: ${comm} монет\n` +
+        `🎮 Зіграно ігор (сесія): ${rpsCount + coinCount + diceCount}`;
+    }
+
     loadBtn.addEventListener('click', async () => {
-      if (!token) {
-        alert("Вам треба увійти");
+      const isStatic = location.hostname.endsWith("github.io") || location.protocol === "file:" || !token || token.startsWith("demo_token_");
+      if (isStatic) {
+        showDemoStats();
         return;
       }
       loadBtn.disabled = true;
@@ -107,7 +121,7 @@
 
         statsArea.textContent = formatted;
       } catch (err) {
-        statsArea.textContent = 'Помилка: ' + err.message;
+        showDemoStats();
       } finally {
         loading.style.display = 'none';
         loadBtn.disabled = false;

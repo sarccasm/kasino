@@ -44,30 +44,49 @@
   <audio id="coinSound" src="sounds/coinflip.mp3"></audio>
   <script type="module">
     const token = localStorage.getItem("jwt");
-    if (!token) window.location.href = "auth.html";
     const balanceVal = document.getElementById("balanceVal");
-    let balance = 0;
+    let balance = parseInt(localStorage.getItem("balance") ?? "1000");
 
-    // Отримати баланс
+    // Отримати баланс (API або локальний демо-режим)
     async function fetchBalance() {
-      const res = await fetch("/auth/profile", { headers: { Authorization: `Bearer ${token}` } });
-      if (!res.ok) window.location.href = "auth.html";
-      const profile = await res.json();
-      balance = profile.balance;
+      if (token) {
+        try {
+          const res = await fetch("/auth/profile", { headers: { Authorization: `Bearer ${token}` } });
+          if (res.ok) {
+            const profile = await res.json();
+            balance = profile.balance;
+            localStorage.setItem("balance", balance);
+            balanceVal.textContent = balance;
+            return;
+          }
+        } catch {}
+      }
+      balance = parseInt(localStorage.getItem("balance") ?? "1000");
+      localStorage.setItem("balance", balance);
       balanceVal.textContent = balance;
     }
     await fetchBalance();
 
-    // Оновити баланс через PATCH (diff)
+    // Оновити баланс через PATCH (diff) або локально
     async function updateBalance(diff) {
-      const res = await fetch("/auth/balance", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ diff })
-      });
-      if (!res.ok) window.location.href = "auth.html";
-      const data = await res.json();
-      balance = data.balance;
+      if (token) {
+        try {
+          const res = await fetch("/auth/balance", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ diff })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            balance = data.balance;
+            localStorage.setItem("balance", balance);
+            balanceVal.textContent = balance;
+            return;
+          }
+        } catch {}
+      }
+      balance = Math.max(0, balance + diff);
+      localStorage.setItem("balance", balance);
       balanceVal.textContent = balance;
     }
 

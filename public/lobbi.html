@@ -20,7 +20,7 @@
       inset: 0;
       z-index: 0;
       opacity: 0.08;
-      background: url('img/coin.png'), url('img/coin.png'), url('img/star.png');
+      background: url('img/coin.png'), url('img/coin.png'), url('img/coin.png');
       background-size: 110px, 70px, 65px;
       background-repeat: no-repeat;
       background-position:
@@ -314,6 +314,9 @@
   </main>
   <script>
     const DEMO = true;
+    if (localStorage.getItem("balance") === null) {
+      localStorage.setItem("balance", "1000");
+    }
     let token = localStorage.getItem("jwt");
     let nickname = localStorage.getItem("name") || "";
 
@@ -332,7 +335,7 @@
     }
     async function fetchBalance() {
       if (DEMO) {
-        const balance = localStorage.getItem('balance') || 0;
+        const balance = localStorage.getItem('balance') ?? 1000;
         document.getElementById("balanceDisplay").innerHTML = `Баланс: ${balance} <img src="img/coin.png" width="21" style="margin-left:0.3em;vertical-align:-4px;"/>`;
         return;
       }

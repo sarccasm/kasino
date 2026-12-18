@@ -162,12 +162,38 @@
     </form>
   </div>
   <script>
+    function demoLogin(email) {
+      const savedUsers = JSON.parse(localStorage.getItem('demoUsers') || '[]');
+      const found = savedUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+      const nickname = (found && found.nickname) || email.split('@')[0] || 'Гравець';
+      const role = email.toLowerCase().includes('admin') ? 'admin' : 'user';
+      localStorage.setItem('jwt', 'demo_token_' + Date.now());
+      localStorage.setItem('name', nickname);
+      localStorage.setItem('email', email);
+      localStorage.setItem('role', role);
+      if (localStorage.getItem('balance') === null) {
+        localStorage.setItem('balance', '1000');
+      }
+      return { nickname, role };
+    }
+
     async function submitAuth(e) {
       e.preventDefault();
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value.trim();
       const msg = document.getElementById('msg');
       msg.textContent = '';
+
+      if (location.hostname.endsWith('github.io') || location.protocol === 'file:') {
+        const user = demoLogin(email);
+        msg.style.color = 'lightgreen';
+        msg.textContent = '✅ Успішний вхід (демо-режим)!';
+        setTimeout(() => {
+          window.location.href = user.role === 'admin' ? 'admin.html' : 'lobbi.html';
+        }, 600);
+        return;
+      }
+
       try {
         const res = await fetch('/auth/login', {
           method: 'POST',
@@ -175,6 +201,15 @@
           body: JSON.stringify({ identifier: email, password })
         });
         if (!res.ok) {
+          if (res.status === 404 || res.status === 405) {
+            const user = demoLogin(email);
+            msg.style.color = 'lightgreen';
+            msg.textContent = '✅ Успішний вхід (демо-режим)!';
+            setTimeout(() => {
+              window.location.href = user.role === 'admin' ? 'admin.html' : 'lobbi.html';
+            }, 600);
+            return;
+          }
           msg.style.color = 'crimson';
           msg.textContent = await res.text();
           return;
@@ -183,6 +218,7 @@
         if (data.token) {
           localStorage.setItem('jwt', data.token);
           localStorage.setItem('name', data.nickname);
+          localStorage.setItem('email', email);
           localStorage.setItem('role', data.role);
           msg.style.color = 'lightgreen';
           msg.textContent = '✅ Успішний вхід!';
@@ -194,8 +230,12 @@
           msg.textContent = '❌ Не отримано токен.';
         }
       } catch {
-        msg.style.color = 'crimson';
-        msg.textContent = '❌ Сервер недоступний.';
+        const user = demoLogin(email);
+        msg.style.color = 'lightgreen';
+        msg.textContent = '✅ Успішний вхід (демо-режим)!';
+        setTimeout(() => {
+          window.location.href = user.role === 'admin' ? 'admin.html' : 'lobbi.html';
+        }, 600);
       }
     }
   </script>
